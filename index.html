@@ -1,0 +1,3576 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>将棋倶楽部２４ 東京道場</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@700;900&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100vh;
+      font-family: 'Noto Sans JP', 'Inter', 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif;
+      overflow-x: hidden;
+    }
+    .hidden { display: none !important; }
+    .font-shogi { font-family: 'HG正楷書体-PRO', 'HGS正楷書体-PRO', 'Yu Mincho', 'Noto Serif JP', serif; }
+    .font-mono-code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+
+    /* ================= 第1画面：HTML5道場ポータル ================= */
+    #screenPortal {
+      background-color: #F4F6F9;
+      min-height: 100vh;
+      color: #222222;
+      padding: 20px 16px 48px;
+    }
+    .portal-container {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+    .portal-breadcrumb {
+      font-size: 12px;
+      color: #555555;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .portal-breadcrumb a {
+      color: #1A56C4;
+      text-decoration: none;
+    }
+    .portal-breadcrumb a:hover { text-decoration: underline; }
+    .portal-h1 {
+      font-size: 24px;
+      font-weight: 700;
+      color: #1A365D;
+      margin: 0 0 18px;
+      letter-spacing: 0.02em;
+    }
+    .portal-card {
+      background: #FFFFFF;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+      padding: 26px 24px 30px;
+      border: 1px solid #E8ECF2;
+    }
+    .portal-section-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: #1A4FA3;
+      border-left: 4px solid #1A4FA3;
+      padding-left: 10px;
+      margin: 0 0 18px;
+      line-height: 1.3;
+    }
+    .portal-btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .portal-dojo-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      min-width: 196px;
+      padding: 13px 16px;
+      background: #FFFFFF;
+      border: 1.5px solid #5B66A8;
+      border-radius: 8px;
+      color: #465094;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.12s ease, transform 0.08s ease, box-shadow 0.12s ease;
+      box-shadow: 0 1px 3px rgba(70, 80, 148, 0.12);
+    }
+    .portal-dojo-btn:hover {
+      background-color: #F4F6FD;
+      box-shadow: 0 3px 8px rgba(70, 80, 148, 0.18);
+    }
+    .portal-dojo-btn:active {
+      transform: translateY(1px);
+    }
+    .portal-dojo-btn-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .portal-notice {
+      font-size: 13.5px;
+      line-height: 1.85;
+      color: #2B2B2B;
+    }
+    .portal-notice ul {
+      margin: 8px 0 14px 20px;
+      padding: 0;
+      list-style-type: disc;
+    }
+    .portal-notice ul ul {
+      margin: 2px 0 4px 20px;
+      list-style-type: circle;
+    }
+    .portal-link {
+      color: #1A56C4;
+      text-decoration: none;
+    }
+    .portal-link:hover { text-decoration: underline; }
+
+    /* ================= 第2画面：東京道場ログイン待機画面（セージグリーン） ================= */
+    #screenLogin {
+      background-color: #C6D5CD;
+      min-height: 100vh;
+      width: 100%;
+      padding: 10px 14px 36px;
+      color: #222222;
+    }
+    .login-outer-wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding-left: 0;
+    }
+    @media (min-width: 768px) {
+      .login-outer-wrap {
+        padding-left: 96px;
+      }
+    }
+    .login-top-bar {
+      width: 100%;
+      max-width: 448px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin: 0 auto 8px;
+      font-size: 13px;
+    }
+    @media (min-width: 768px) {
+      .login-top-bar {
+        margin: 0 0 8px 0;
+      }
+    }
+    .login-size-select {
+      font-size: 12.5px;
+      padding: 2px 4px;
+      background: #FFFFFF;
+      border: 1px solid #767676;
+      border-radius: 2px;
+      color: #111111;
+    }
+    .login-top-link {
+      color: #0000EE;
+      text-decoration: underline;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 0;
+      font-size: 13px;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 448px;
+      background: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+      padding: 28px 28px 16px;
+      margin: 0 auto;
+      position: relative;
+    }
+    @media (min-width: 768px) {
+      .login-card {
+        margin: 0;
+      }
+    }
+    .login-title {
+      text-align: center;
+      font-size: 26px;
+      font-weight: 700;
+      color: #555555;
+      line-height: 1.38;
+      margin: 0 0 14px;
+      letter-spacing: 0.03em;
+    }
+    .login-tabs {
+      display: flex;
+      border-bottom: 1px solid #DCDCDC;
+      margin-bottom: 20px;
+    }
+    .login-tab-btn {
+      padding: 8px 16px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #666666;
+      background: none;
+      border: none;
+      border-bottom: 2.5px solid transparent;
+      cursor: pointer;
+      margin-bottom: -1px;
+    }
+    .login-tab-btn.active {
+      color: #111111;
+      font-weight: 700;
+      border-bottom-color: #3F51B5;
+    }
+    .login-form-heading {
+      font-size: 16px;
+      font-weight: 700;
+      color: #333333;
+      margin: 0 0 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 10px;
+    }
+    .login-form-sub {
+      font-size: 11.5px;
+      font-weight: 400;
+      color: #333333;
+    }
+    .mat-field {
+      position: relative;
+      margin-bottom: 22px;
+    }
+    .mat-label-top {
+      display: block;
+      font-size: 11px;
+      color: #555555;
+      margin-bottom: 2px;
+    }
+    .mat-input {
+      width: 100%;
+      border: none;
+      border-bottom: 1px solid #8C8C8C;
+      padding: 6px 2px;
+      font-size: 15px;
+      color: #111111;
+      background: transparent;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    .mat-input:focus {
+      border-bottom: 2px solid #3F51B5;
+      padding-bottom: 5px;
+    }
+    .mat-input::placeholder {
+      color: #444444;
+      opacity: 1;
+    }
+    .mat-select {
+      width: 100%;
+      border: none;
+      border-bottom: 1px solid #8C8C8C;
+      padding: 6px 2px;
+      font-size: 15px;
+      color: #111111;
+      background: transparent;
+      outline: none;
+      cursor: pointer;
+    }
+    .mat-eye-btn {
+      position: absolute;
+      right: 4px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #222222;
+      padding: 4px;
+    }
+    .login-pw-help {
+      display: inline-block;
+      margin-top: -12px;
+      margin-bottom: 24px;
+      font-size: 12.5px;
+      color: #0000EE;
+      text-decoration: underline;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 0;
+    }
+    .login-guest-note {
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: #111111;
+      margin: -4px 0 18px;
+    }
+    .login-error-msg {
+      font-size: 12px;
+      color: #C62828;
+      background: #FFEBEE;
+      border: 1px solid #EF9A9A;
+      border-radius: 4px;
+      padding: 6px 10px;
+      margin-bottom: 14px;
+    }
+    .login-submit-btn {
+      width: 100%;
+      height: 46px;
+      background-color: #3F51B5;
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 700;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+      transition: background-color 0.12s ease, transform 0.06s ease, box-shadow 0.12s ease;
+    }
+    .login-submit-btn:hover { background-color: #35449E; }
+    .login-submit-btn:active {
+      transform: translateY(1px);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    }
+    .login-version {
+      margin-top: 20px;
+      font-size: 10.5px;
+      color: #333333;
+      text-align: left;
+    }
+
+    /* ================= 第3画面：将棋倶楽部２４ HTML5道場ロビー＆対局室 ================= */
+    #tokyoDojoApp {
+      background-color: #C6D5CD;
+      color: #111111;
+      min-height: 100vh;
+      font-size: 13px;
+    }
+
+    /* 押し心地抜群の立体クラシックボタン（YouTubeの24画面再現） */
+    .c24-btn {
+      position: relative;
+      background: linear-gradient(180deg, #FFFFFF 0%, #EFEFEF 48%, #D9D9D9 100%);
+      border-top: 2px solid #FFFFFF;
+      border-left: 2px solid #FFFFFF;
+      border-right: 2px solid #6F7A74;
+      border-bottom: 2px solid #59635E;
+      border-radius: 4px;
+      color: #111111;
+      padding: 4px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 2px 3px rgba(0, 0, 0, 0.22);
+      transition: transform 0.06s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.06s ease, background 0.1s ease;
+      user-select: none;
+    }
+    .c24-btn:hover:not(:disabled) {
+      background: linear-gradient(180deg, #FFFFFF 0%, #F7FAF8 48%, #E4EBE7 100%);
+      box-shadow: 0 3px 5px rgba(0, 0, 0, 0.26);
+    }
+    .c24-btn:active:not(:disabled) {
+      transform: translateY(2px);
+      background: linear-gradient(180deg, #CCCCCC 0%, #DFDFDF 60%, #EAEAEA 100%);
+      border-top: 2px solid #59635E;
+      border-left: 2px solid #59635E;
+      border-right: 2px solid #FFFFFF;
+      border-bottom: 2px solid #FFFFFF;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.24);
+    }
+    .c24-btn:disabled {
+      color: #888888;
+      border-color: #B0B8B4;
+      background: #E4E8E6;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    /* 入場・挑戦用の気持ちいいメイン立体ボタン */
+    .c24-btn-entry {
+      background: linear-gradient(180deg, #5273E8 0%, #3B55C4 52%, #2B41A3 100%);
+      border-top: 2px solid #8DA6FF;
+      border-left: 2px solid #8DA6FF;
+      border-right: 2px solid #1B2B73;
+      border-bottom: 3px solid #16235E;
+      color: #FFFFFF;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.35);
+      box-shadow: 0 3px 6px rgba(27, 43, 115, 0.38);
+    }
+    .c24-btn-entry:hover:not(:disabled) {
+      background: linear-gradient(180deg, #6282F5 0%, #4460D4 52%, #324AB5 100%);
+      box-shadow: 0 4px 8px rgba(27, 43, 115, 0.45);
+    }
+    .c24-btn-entry:active:not(:disabled) {
+      transform: translateY(2px);
+      background: linear-gradient(180deg, #253A94 0%, #3148AD 100%);
+      border-top: 2px solid #16235E;
+      border-left: 2px solid #16235E;
+      border-right: 2px solid #7590F5;
+      border-bottom: 2px solid #7590F5;
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.4);
+    }
+    .c24-btn-entry.is-entered {
+      background: linear-gradient(180deg, #E06655 0%, #C44536 52%, #9E3024 100%);
+      border-top: 2px solid #FF9A8B;
+      border-left: 2px solid #FF9A8B;
+      border-right: 2px solid #6E1C13;
+      border-bottom: 3px solid #59140D;
+      box-shadow: 0 3px 6px rgba(110, 28, 19, 0.35);
+    }
+    .c24-btn-entry.is-entered:hover:not(:disabled) {
+      background: linear-gradient(180deg, #EC7463 0%, #D14E3E 52%, #B0372A 100%);
+    }
+    .c24-btn-entry.is-entered:active:not(:disabled) {
+      background: linear-gradient(180deg, #8A261B 0%, #A83427 100%);
+      border-top: 2px solid #59140D;
+      border-left: 2px solid #59140D;
+      border-right: 2px solid #FF9A8B;
+      border-bottom: 2px solid #FF9A8B;
+    }
+
+    .c24-main-tab {
+      background: #D4E0D9;
+      border: 1px solid #889990;
+      border-bottom: none;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #333333;
+      cursor: pointer;
+      border-radius: 4px 4px 0 0;
+    }
+    .c24-main-tab.active {
+      background: #FFFFFF;
+      color: #1A38A8;
+      border-bottom: 1px solid #FFFFFF;
+      margin-bottom: -1px;
+    }
+    .c24-sub-tab {
+      background: #E0E8E3;
+      border: 1px solid #96A69D;
+      padding: 3px 10px;
+      font-size: 11.5px;
+      cursor: pointer;
+      color: #333333;
+      border-radius: 3px 3px 0 0;
+    }
+    .c24-sub-tab.active {
+      background: #FFFFFF;
+      font-weight: 700;
+      color: #111111;
+      border-bottom-color: #FFFFFF;
+    }
+    .c24-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      background: #FFFFFF;
+    }
+    .c24-table th {
+      background: #E7EFEA;
+      border: 1px solid #B5C2BA;
+      padding: 4px 6px;
+      font-weight: 700;
+      color: #222222;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+    .c24-table td {
+      border: 1px solid #D8E0DC;
+      padding: 4px 6px;
+      white-space: nowrap;
+    }
+    .c24-user-row-selected {
+      background-color: #CFE2FF !important;
+    }
+
+    /* ================= 将棋倶楽部２４ 純正フラット盤面＆右側持駒ストリップ ================= */
+    .c24-board-shell {
+      display: flex;
+      align-items: stretch;
+      background-color: #F4B752;
+      border: 1px solid #8A6B32;
+      padding: 0;
+      user-select: none;
+    }
+    .c24-board-left {
+      display: flex;
+      flex-direction: column;
+      background-color: #F4B752;
+      padding: 2px 0 4px 4px;
+    }
+    .c24-file-bar {
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      text-align: center;
+      font-size: 11px;
+      font-weight: 600;
+      color: #111111;
+      padding-right: 16px;
+      line-height: 15px;
+    }
+    .c24-board-and-ranks {
+      display: flex;
+      align-items: stretch;
+    }
+    .c24-board-grid {
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      grid-template-rows: repeat(9, 1fr);
+      border-top: 1px solid #000000;
+      border-left: 1px solid #000000;
+      background-color: #F4B752;
+    }
+    .c24-cell {
+      border-right: 1px solid #000000;
+      border-bottom: 1px solid #000000;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .c24-cell.last-move {
+      background-color: #EB4600;
+    }
+    .c24-cell.selected {
+      box-shadow: inset 0 0 0 2.5px #FF0000;
+      background-color: rgba(255, 255, 255, 0.25);
+    }
+    .c24-star {
+      position: absolute;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background-color: #000000;
+      right: -3px;
+      bottom: -3px;
+      z-index: 5;
+      pointer-events: none;
+    }
+    .c24-rank-bar {
+      width: 16px;
+      display: grid;
+      grid-template-rows: repeat(9, 1fr);
+      align-items: center;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 600;
+      color: #111111;
+    }
+
+    /* スクショ右側の持駒＆対局者ストリップ */
+    .c24-side-strip {
+      width: 96px;
+      background-color: #DCECD3;
+      border-left: 1px solid #C2D4B8;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 0 0 0 4px;
+    }
+    .c24-strip-hand {
+      background-color: #F4B752;
+      flex: 1;
+      padding: 4px 2px;
+      display: flex;
+      flex-wrap: wrap;
+      align-content: flex-start;
+      gap: 2px;
+      overflow-y: auto;
+    }
+    .c24-strip-players {
+      background-color: #DCECD3;
+      padding: 10px 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 11.5px;
+      color: #111111;
+    }
+    .c24-strip-player-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* 24純正 対局時計（緑枠→残り9秒以下で赤枠） */
+    .c24-clock-sec {
+      background-color: #009900;
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 2px 8px;
+      border-radius: 2px;
+      min-width: 52px;
+      text-align: center;
+      font-family: ui-monospace, monospace;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.25);
+    }
+    .c24-clock-sec.countdown-red {
+      background-color: #E60000;
+    }
+    .c24-clock-min {
+      background-color: #F5F5F5;
+      color: #111111;
+      border: 1px solid #888888;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 2px 8px;
+      border-radius: 2px;
+      min-width: 50px;
+      text-align: center;
+      font-family: ui-monospace, monospace;
+    }
+
+    /* 合法手マーカー */
+    .c24-legal-dot {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(0, 128, 0, 0.55);
+      pointer-events: none;
+      z-index: 6;
+    }
+    .c24-legal-cap {
+      position: absolute;
+      inset: 1px;
+      border: 2px solid rgba(220, 38, 38, 0.85);
+      pointer-events: none;
+      z-index: 6;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ======================================================================= -->
+  <!-- 第1画面：HTML5道場 ポータル画面（東京道場版）                            -->
+  <!-- ======================================================================= -->
+  <div id="screenPortal">
+    <div class="portal-container">
+      <nav class="portal-breadcrumb">
+        <span>•</span>
+        <a href="javascript:void(0)" id="portalTopLink">将棋倶楽部２４TOP</a>
+        <span>▸</span>
+        <span>HTML5道場</span>
+      </nav>
+
+      <h1 class="portal-h1">HTML5道場</h1>
+
+      <section class="portal-card">
+        <h2 class="portal-section-title">HTML5道場</h2>
+
+        <div class="portal-btn-row">
+          <!-- 東京道場ボタン -->
+          <button type="button" id="btnEnterTokyoPortal" class="portal-dojo-btn">
+            <span class="portal-dojo-btn-left">
+              <svg width="16" height="17" viewBox="0 0 20 22" fill="none" aria-hidden="true">
+                <polygon points="10,1 18,5 19,21 1,21 2,5" fill="#5D64A6" />
+              </svg>
+              <span>東京道場</span>
+            </span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#465094" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
+
+          <!-- 東京棋譜検索ボタン -->
+          <button type="button" id="btnOpenKifuSearch" class="portal-dojo-btn">
+            <span class="portal-dojo-btn-left">
+              <svg width="16" height="17" viewBox="0 0 20 22" fill="none" aria-hidden="true">
+                <polygon points="10,1 18,5 19,21 1,21 2,5" fill="#5D64A6" />
+              </svg>
+              <span style="text-decoration: underline;">東京棋譜検索</span>
+            </span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#465094" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
+
+          <!-- 新規会員登録ボタン -->
+          <button type="button" id="btnOpenRegisterPortal" class="portal-dojo-btn">
+            <span class="portal-dojo-btn-left">
+              <svg width="16" height="17" viewBox="0 0 20 22" fill="none" aria-hidden="true">
+                <polygon points="10,1 18,5 19,21 1,21 2,5" fill="#2E7D32" />
+              </svg>
+              <span>新規会員登録</span>
+            </span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#465094" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
+        </div>
+
+        <div class="portal-notice">
+          <p style="margin: 0 0 10px;">東京道場はどなたでも新規会員登録またはゲストでログインしてご利用いただけます。</p>
+          <ul>
+            <li>現在、下記アカウントでログインできます。
+              <ul>
+                <li>会員アカウント（R対局・Chat・成績保存対応）</li>
+                <li>新規会員登録アカウント（上の「新規会員登録」またはログイン画面の「新規登録」タブから作成可能）</li>
+                <li>ゲストアカウント（会員登録不要・棋力選択可）</li>
+              </ul>
+            </li>
+            <li>部屋分け仕様：高段(H)は四段〜九段、有段(Y)は初段〜三段、級位(K)は1級〜15級に分かれています。</li>
+            <li>HTML5対応ブラウザ（PC・スマートフォン・タブレット）で動作します。</li>
+          </ul>
+          <p style="margin: 12px 0 14px;">
+            トラブルなどあれば、<a href="javascript:void(0)" id="portalMailLink" class="portal-link">webmaster@shogidojo.com</a> まで連絡ください。
+          </p>
+          <p style="margin: 0;">
+            <a href="javascript:void(0)" id="portalVersionLink" class="portal-link">バージョン履歴</a>
+          </p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- 第2画面：将棋倶楽部２４ 東京道場 ログイン待機画面                       -->
+  <!-- ======================================================================= -->
+  <div id="screenLogin" class="hidden">
+    <div class="login-outer-wrap" id="loginZoomContainer">
+      <!-- 上部ツールバー -->
+      <div class="login-top-bar">
+        <select id="loginSizeSelect" class="login-size-select" aria-label="表示サイズ">
+          <option value="0.88">小さめ</option>
+          <option value="1" selected>普通サイズ</option>
+          <option value="1.12">大きめ</option>
+        </select>
+        <button type="button" id="btnBackToPortalFromLogin" class="login-top-link">2 4</button>
+        <span>[<button type="button" id="btnToggleLoginLang" class="login-top-link">English</button>]</span>
+      </div>
+
+      <!-- 白ログインカード -->
+      <div class="login-card">
+        <h1 class="login-title" id="lblLoginCardTitle">将棋倶楽部２ ４<br>東京道場</h1>
+
+        <div class="login-tabs">
+          <button type="button" id="tabLoginMember" class="login-tab-btn active">会員</button>
+          <button type="button" id="tabLoginGuest" class="login-tab-btn">ゲスト</button>
+          <button type="button" id="tabLoginRegister" class="login-tab-btn">新規登録</button>
+        </div>
+
+        <!-- 会員ログインフォーム -->
+        <form id="formMemberLogin" novalidate>
+          <h2 class="login-form-heading" id="lblMemberHeading">会員ログイン</h2>
+
+          <div id="memberLoginError" class="login-error-msg hidden"></div>
+
+          <div class="mat-field">
+            <input type="text" id="inputMemberUser" class="mat-input" value="nagiyanrat" placeholder="ユーザ名" autocomplete="username" />
+          </div>
+
+          <div class="mat-field">
+            <input type="password" id="inputMemberPass" class="mat-input" value="shogi24pass" placeholder="パスワード" autocomplete="current-password" />
+            <button type="button" id="btnTogglePwEye" class="mat-eye-btn" aria-label="パスワード表示切替">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+            </button>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:-12px; margin-bottom:24px;">
+            <button type="button" id="btnPwHelpLink" class="login-pw-help" style="margin:0;">パスワード保存方法</button>
+            <button type="button" id="btnJumpToRegisterLink" class="login-pw-help" style="margin:0;">新規会員登録はこちら</button>
+          </div>
+
+          <button type="submit" id="btnMemberSubmit" class="login-submit-btn">ログイン</button>
+        </form>
+
+        <!-- ゲストログインフォーム -->
+        <form id="formGuestLogin" class="hidden" novalidate>
+          <h2 class="login-form-heading">
+            <span id="lblGuestHeading">ゲストログイン</span>
+            <span class="login-form-sub" id="lblGuestRule">半角英数(a-Z 0-9 +._-)1~8文字で入力下さい。</span>
+          </h2>
+
+          <div class="mat-field">
+            <input type="text" id="inputGuestUser" class="mat-input" placeholder="ユーザ名 *" maxlength="8" />
+          </div>
+
+          <div class="mat-field">
+            <label for="selectGuestRank" class="mat-label-top" id="lblGuestRank">棋力 *</label>
+            <select id="selectGuestRank" class="mat-select">
+              <option value="九段">九段</option>
+              <option value="八段">八段</option>
+              <option value="七段">七段</option>
+              <option value="六段">六段</option>
+              <option value="五段">五段</option>
+              <option value="四段">四段</option>
+              <option value="三段">三段</option>
+              <option value="二段" selected>二段</option>
+              <option value="初段">初段</option>
+              <option value="1級">1級</option>
+              <option value="2級">2級</option>
+              <option value="3級">3級</option>
+              <option value="4級">4級</option>
+              <option value="5級">5級</option>
+              <option value="10級">10級</option>
+              <option value="15級">15級</option>
+            </select>
+          </div>
+
+          <div class="mat-field">
+            <input type="text" id="inputGuestRegion" class="mat-input" placeholder="地域" />
+          </div>
+
+          <p class="login-guest-note" id="lblGuestNotice">
+            ゲストは会員登録不要でログインできますが<br>
+            R対局やChatができず、成績も保存されません。
+          </p>
+
+          <button type="submit" id="btnGuestSubmit" class="login-submit-btn">ログイン</button>
+        </form>
+
+        <!-- 新規会員登録フォーム -->
+        <form id="formRegisterMember" class="hidden" novalidate>
+          <h2 class="login-form-heading">
+            <span id="lblRegHeading">新規会員登録</span>
+            <span class="login-form-sub">半角英数(a-Z 0-9 +._-)1~8文字</span>
+          </h2>
+
+          <div id="registerError" class="login-error-msg hidden"></div>
+
+          <div class="mat-field">
+            <label for="inputRegUser" class="mat-label-top">希望ユーザ名 *</label>
+            <input type="text" id="inputRegUser" class="mat-input" placeholder="例: shogi24" maxlength="8" autocomplete="username" />
+          </div>
+
+          <div class="mat-field">
+            <label for="inputRegPass" class="mat-label-top">パスワード * (4文字以上)</label>
+            <input type="password" id="inputRegPass" class="mat-input" placeholder="パスワードを設定" autocomplete="new-password" />
+            <button type="button" id="btnToggleRegPwEye" class="mat-eye-btn" style="top: 66%;" aria-label="パスワード表示切替">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+            </button>
+          </div>
+
+          <div class="mat-field">
+            <label for="selectRegRank" class="mat-label-top">登録棋力（初期R自動設定） *</label>
+            <select id="selectRegRank" class="mat-select">
+              <option value="九段">九段 (R3100)</option>
+              <option value="八段">八段 (R2900)</option>
+              <option value="七段">七段 (R2700)</option>
+              <option value="六段">六段 (R2500)</option>
+              <option value="五段">五段 (R2300)</option>
+              <option value="四段">四段 (R2100)</option>
+              <option value="三段">三段 (R1950)</option>
+              <option value="二段" selected>二段 (R1750)</option>
+              <option value="初段">初段 (R1550)</option>
+              <option value="1級">1級 (R1450)</option>
+              <option value="2級">2級 (R1350)</option>
+              <option value="3級">3級 (R1250)</option>
+              <option value="4級">4級 (R1150)</option>
+              <option value="5級">5級 (R1050)</option>
+              <option value="10級">10級 (R550)</option>
+              <option value="15級">15級 (R150)</option>
+            </select>
+          </div>
+
+          <div class="mat-field">
+            <label for="inputRegRegion" class="mat-label-top">地域</label>
+            <input type="text" id="inputRegRegion" class="mat-input" placeholder="例: 岡山" value="岡山" />
+          </div>
+
+          <p class="login-guest-note">
+            登録情報はブラウザに保存され、次回から「会員」タブでログインできます（R対局・Chat・成績保存が利用可能）。
+          </p>
+
+          <button type="submit" id="btnRegisterSubmit" class="login-submit-btn">新規登録してログイン</button>
+        </form>
+
+        <div class="login-version">ver 9.1.7</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- 第3画面：将棋倶楽部２４ 東京道場 ロビー＆対局室                         -->
+  <!-- ======================================================================= -->
+  <div id="tokyoDojoApp" class="hidden">
+    <!-- 最上部バー -->
+    <header class="bg-[#B8C9C0] border-b border-[#889990] px-2.5 py-1.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="font-bold text-[#1D3557] text-[14px]">将棋倶楽部２４ 東京道場</span>
+        <span class="text-[11px] bg-white/80 border border-[#889990] px-1.5 py-0.5 font-mono-code">HTML5 ver 9.1.7</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="hdrUserBadge" class="text-[12px] font-bold text-[#111111]">nagiyanrat (二段 / R1750)</span>
+        <button type="button" id="btnDojoLogout" class="c24-btn text-[11px] px-2.5 py-0.5">ログアウト</button>
+      </div>
+    </header>
+
+    <!-- メイン2カラム（左：道場コントロール / 右：ロビーまたは対局室） -->
+    <div class="max-w-[1140px] mx-auto p-2 flex flex-col lg:flex-row gap-2 items-stretch">
+
+      <!-- ==================== 左ペイン：入場・設定・システムログ ==================== -->
+      <aside class="w-full lg:w-[238px] shrink-0 flex flex-col gap-2">
+        <!-- メイン切替タブ -->
+        <div class="flex items-end gap-1 pl-1">
+          <button type="button" id="mainTabLobby" class="c24-main-tab active">ロビー</button>
+          <button type="button" id="mainTabRoom" class="c24-main-tab">対局室</button>
+        </div>
+
+        <div class="bg-[#DCE6E0] border border-[#889990] p-2 flex flex-col gap-2">
+          <!-- 自分のプロフィールボックス -->
+          <div class="bg-white border border-[#9EB0A6] p-2 text-[12px] leading-snug">
+            <div class="flex items-center justify-between border-b border-[#DCE6E0] pb-1 mb-1">
+              <strong id="sideUserName" class="text-[#1A38A8]">nagiyanrat</strong>
+              <span id="sideUserRank" class="font-bold text-[#111111]">二段</span>
+            </div>
+            <div class="flex justify-between text-[11.5px] text-[#333333]">
+              <span>点数(R)：<strong id="sideUserRating" class="font-mono-code">1750</strong></span>
+              <span>地域：<span id="sideUserRegion">岡山</span></span>
+            </div>
+            <div class="mt-1 text-[11px] text-[#555555]" id="sideWaitCondition">
+              設定：15分 / 平手 / 所属室: Y
+            </div>
+          </div>
+
+          <!-- 「入場」「設定」ボタン -->
+          <div class="grid grid-cols-2 gap-1.5 py-0.5">
+            <button type="button" id="btnToggleEntry" class="c24-btn c24-btn-entry py-1.5 text-[13px]">入場</button>
+            <button type="button" id="btnOpenRoomConfig" class="c24-btn py-1.5 text-[13px]">設定</button>
+          </div>
+
+          <!-- システムメッセージログ欄 -->
+          <div class="flex flex-col gap-1">
+            <div class="text-[11px] font-bold text-[#2B4036]">道場メッセージ</div>
+            <div id="systemLogBox" class="bg-white border border-[#999999] p-1.5 h-[145px] lg:h-[260px] overflow-y-auto text-[11px] leading-relaxed font-mono-code text-[#111111]">
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- ==================== 右ペイン A：道場ロビー一覧＆チャット ==================== -->
+      <main id="rightPaneLobby" class="flex-1 bg-[#DCE6E0] border border-[#889990] p-2 flex flex-col gap-2">
+        <!-- 上部ステータス＆挑戦バー -->
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-[#EBF1ED] border border-[#9EB0A6] px-2.5 py-1.5 text-[12px]">
+          <div class="flex flex-wrap items-center gap-3">
+            <span>待機人数 <strong class="bg-white border border-[#999999] px-1.5 py-0.5 font-mono-code" id="lblWaitingCount">1</strong></span>
+            <span>道場全入場者 <strong class="bg-white border border-[#999999] px-1.5 py-0.5 font-mono-code" id="lblTotalUsersCount">2</strong></span>
+            <label class="inline-flex items-center gap-1 cursor-pointer select-none">
+              <input type="checkbox" id="chkSameRoomOnly" class="accent-[#3B50B2]" />
+              <span>同室のみ表示</span>
+            </label>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="btnChallengeMiao" class="c24-btn c24-btn-entry px-4 py-1 text-[12px]">
+              挑戦
+            </button>
+          </div>
+        </div>
+
+        <!-- 棋力フィルタタブ ＋ ユーザー一覧テーブル -->
+        <div class="flex flex-col">
+          <div class="flex items-center justify-between gap-1 px-1">
+            <div class="flex items-end gap-1">
+              <button type="button" data-room-tab="T" class="c24-sub-tab active">東京</button>
+              <button type="button" data-room-tab="H" class="c24-sub-tab">高段</button>
+              <button type="button" data-room-tab="Y" class="c24-sub-tab">有段</button>
+              <button type="button" data-room-tab="K" class="c24-sub-tab">級位</button>
+            </div>
+            <span id="lblListInfoText" class="text-[11px] text-[#333333] font-mono-code">人数: 1</span>
+          </div>
+
+          <div class="border border-[#889990] bg-white h-[210px] sm:h-[240px] overflow-auto">
+            <table class="c24-table">
+              <thead>
+                <tr>
+                  <th style="width: 38px;">室</th>
+                  <th style="width: 68px;">状態</th>
+                  <th style="width: 58px;">棋力</th>
+                  <th>名前</th>
+                  <th style="width: 68px;">地域</th>
+                  <th style="width: 62px;">点数</th>
+                  <th>備考</th>
+                </tr>
+              </thead>
+              <tbody id="lobbyUserTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ロビーチャット -->
+        <div class="flex flex-col gap-1">
+          <div id="lobbyChatLog" class="bg-white border border-[#889990] h-[110px] overflow-y-auto p-1.5 text-[12px] leading-snug">
+            <div class="text-[#1A56C4] font-bold">*** 将棋倶楽部２４ 東京道場へようこそ ***</div>
+          </div>
+          <form id="formLobbyChat" class="flex gap-1.5">
+            <input type="text" id="inputLobbyChat" placeholder="ロビーチャットを入力..." class="flex-1 bg-white border border-[#889990] px-2 py-1 text-[12px] outline-none focus:border-[#3F51B5]" />
+            <button type="submit" id="btnSendLobbyChat" class="c24-btn px-3 py-1">送信</button>
+          </form>
+        </div>
+      </main>
+
+      <!-- ==================== 右ペイン B：将棋倶楽部２４ 対局室 ==================== -->
+      <main id="rightPaneRoom" class="hidden flex-1 bg-[#DCE6E0] border border-[#889990] p-2 flex flex-col gap-2">
+        <div class="flex flex-col lg:flex-row gap-2 items-center lg:items-start justify-center">
+
+          <!-- ===== 左列：後手時計・対局室操作 ===== -->
+          <div class="w-full max-w-[446px] lg:w-[162px] shrink-0 flex flex-col gap-1.5">
+            <div class="bg-[#EBF1ED] border border-[#889990] p-1.5 flex flex-col gap-1">
+              <div id="bdTopName" class="text-[12px] font-bold text-[#111111] truncate text-center">
+                △ miao3 (九段)
+              </div>
+              <div class="flex items-center justify-center gap-1">
+                <div id="clockTopSec" class="c24-clock-sec">60秒</div>
+                <div id="clockTopMin" class="c24-clock-min">15分</div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 lg:grid-cols-2 gap-1">
+              <button type="button" id="btnRoomResign" class="c24-btn py-1">投了</button>
+              <button type="button" id="btnRoomFlip" class="c24-btn py-1">反転</button>
+              <button type="button" id="btnRoomQuote" class="c24-btn py-1">例文</button>
+              <button type="button" id="btnRoomTestSound" class="c24-btn py-1 text-[11px]">駒音</button>
+              <button type="button" id="btnRoomTestByoyomi" class="c24-btn py-1 text-[11px]">秒読み</button>
+              <button type="button" id="btnRoomClose" class="c24-btn py-1">閉じる</button>
+            </div>
+          </div>
+
+          <!-- ===== 中央列：24純正盤面＆右側持駒ストリップ ＋ 手数バー ＋ チャット ===== -->
+          <div class="flex flex-col items-center w-full max-w-[446px] relative">
+            <div class="c24-board-shell w-full relative">
+              <div class="c24-board-left flex-1">
+                <div id="c24FileBar" class="c24-file-bar">
+                  <span>9</span><span>8</span><span>7</span><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span>
+                </div>
+                <div class="c24-board-and-ranks">
+                  <div id="c24BoardGrid" class="c24-board-grid w-full aspect-square"></div>
+                  <div id="c24RankBar" class="c24-rank-bar">
+                    <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>七</span><span>八</span><span>九</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- スクショ右側の持駒＆対局者名ストリップ -->
+              <div class="c24-side-strip">
+                <div id="stripTopHand" class="c24-strip-hand"></div>
+                <div class="c24-strip-players">
+                  <div class="c24-strip-player-row">
+                    <svg width="12" height="13" viewBox="0 0 14 15" class="shrink-0">
+                      <polygon points="7,14 1,10 2,1 12,1 13,10" fill="none" stroke="#111111" stroke-width="1.3" />
+                    </svg>
+                    <span id="stripTopPlayer" class="truncate">miao3</span>
+                  </div>
+                  <div class="c24-strip-player-row">
+                    <svg width="12" height="13" viewBox="0 0 14 15" class="shrink-0">
+                      <polygon points="7,1 13,5 12,14 2,14 1,5" fill="#111111" />
+                    </svg>
+                    <span id="stripBotPlayer" class="truncate">nagiyanrat</span>
+                  </div>
+                </div>
+                <div id="stripBotHand" class="c24-strip-hand"></div>
+              </div>
+
+              <!-- 盤面中央モーダル（挨拶しますか？ / 投了 / 成り確認） -->
+              <div id="boardCenterOverlay" class="hidden absolute inset-0 bg-black/35 z-30 flex items-center justify-center p-3">
+                <div class="bg-[#F4F7F5] border-2 border-[#3B50B2] shadow-xl rounded p-3.5 max-w-[290px] w-full text-center">
+                  <div id="boardModalTitle" class="font-bold text-[14px] text-[#1A38A8] mb-2">挨拶しますか？</div>
+                  <div id="boardModalBody" class="text-[12.5px] text-[#111111] leading-relaxed mb-3"></div>
+                  <div class="flex items-center justify-center gap-2">
+                    <button type="button" id="boardModalYes" class="c24-btn c24-btn-entry px-4 py-1">はい</button>
+                    <button type="button" id="boardModalNo" class="c24-btn px-4 py-1">いいえ</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 盤面直下：HTML5版24準拠の手数ナビバー -->
+            <div class="w-full bg-[#DCE6E0] border border-[#889990] px-1.5 py-1 mt-1 flex flex-wrap items-center justify-between gap-1 text-[11px]">
+              <div class="flex items-center gap-1">
+                <input type="number" id="inputMovePly" value="0" min="0" class="w-11 bg-white border border-[#767676] text-center font-mono-code py-0.5 text-[11px]" />
+                <button type="button" id="btnMoveGo" class="c24-btn px-2 py-0.5 text-[11px]">Go</button>
+                <button type="button" id="btnMoveFirst" class="c24-btn font-mono-code px-1.5 py-0.5 text-[11px]">|&lt;</button>
+                <button type="button" id="btnMovePrev" class="c24-btn font-mono-code px-1.5 py-0.5 text-[11px]">&lt;</button>
+                <button type="button" id="btnMoveNext" class="c24-btn font-mono-code px-1.5 py-0.5 text-[11px]">&gt;</button>
+                <button type="button" id="btnMoveLast" class="c24-btn font-mono-code px-1.5 py-0.5 text-[11px]">&gt;|</button>
+                <button type="button" id="btnMoveKey" class="c24-btn px-1.5 py-0.5 text-[11px]" title="矢印キーで棋譜送り可能">Key</button>
+              </div>
+              <button type="button" id="btnReturnMainLine" class="c24-btn px-2 py-0.5 text-[11px]">本譜に戻る</button>
+            </div>
+
+            <!-- 盤面下部：### チャットウィンドウ ### -->
+            <div class="w-full mt-1.5 flex flex-col gap-1">
+              <div id="roomChatWindow" class="bg-white border border-[#889990] h-[112px] overflow-y-auto p-1.5 text-[12px] leading-snug">
+                <div class="text-[#111111] font-bold">### チャットウィンドウ ###</div>
+              </div>
+              <form id="formRoomChat" class="flex gap-1">
+                <input type="text" id="inputRoomChat" placeholder="対局室チャットを入力..." class="flex-1 bg-white border border-[#889990] px-2 py-1 text-[12px] outline-none focus:border-[#3F51B5]" />
+                <button type="submit" id="btnSendRoomChat" class="c24-btn px-3 py-1">送信</button>
+              </form>
+            </div>
+          </div>
+
+          <!-- ===== 右列：先手名・先手時計 [秒][分] ===== -->
+          <div class="w-full max-w-[446px] lg:w-[162px] shrink-0 flex flex-col gap-1.5">
+            <div class="bg-[#EBF1ED] border border-[#889990] p-1.5 flex flex-col gap-1">
+              <div id="bdBotName" class="text-[12px] font-bold text-[#111111] truncate text-center">
+                ▲ nagiyanrat (二段)
+              </div>
+              <div class="flex items-center justify-center gap-1">
+                <div id="clockBotSec" class="c24-clock-sec">60秒</div>
+                <div id="clockBotMin" class="c24-clock-min">15分</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- 汎用情報・設定ダイアログ                                                 -->
+  <!-- ======================================================================= -->
+  <div id="infoDialogModal" class="hidden fixed inset-0 bg-black/45 z-50 flex items-center justify-center p-4">
+    <div class="bg-[#F4F7F5] border-2 border-[#4B5F55] rounded shadow-2xl max-w-sm w-full overflow-hidden">
+      <div class="bg-[#3B50B2] text-white px-3 py-2 flex items-center justify-between">
+        <span id="infoDialogTitle" class="font-bold text-[13px]">お知らせ</span>
+        <button type="button" id="btnCloseInfoDialog" class="text-white font-bold text-sm leading-none px-1">✕</button>
+      </div>
+      <div id="infoDialogBody" class="p-3.5 text-[12.5px] text-[#111111] leading-relaxed"></div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- バックグラウンド 1手53秒全力並列探索エンジン (Web Workerソース)          -->
+  <!-- ======================================================================= -->
+  <script id="miaoWorkerCode" type="text/plain">
+    'use strict';
+
+    const SENTE = 1, GOTE = -1;
+    const FU = 1, KY = 2, KE = 3, GI = 4, KI = 5, KA = 6, HI = 7, OU = 8;
+    const TO = 9, NY = 10, NK = 11, NG = 12, UM = 13, RY = 14;
+    const HAND_TYPES = [FU, KY, KE, GI, KI, KA, HI];
+    const PROMO_MAP = [0, TO, NY, NK, NG, 0, UM, RY, 0, 0, 0, 0, 0, 0, 0];
+    const UNPROMO_MAP = [0, FU, KY, KE, GI, KI, KA, HI, OU, FU, KY, KE, GI, KA, HI];
+
+    const PIECE_VAL = new Int32Array([0, 100, 430, 450, 640, 740, 890, 1040, 15000, 540, 630, 640, 720, 1180, 1360]);
+    const HAND_VAL  = new Int32Array([0, 115, 460, 480, 680, 780, 950, 1120]);
+
+    function encodeMove(from, to, promo, cap, moved) {
+      return (to & 0x7F) | ((from & 0x7F) << 7) | ((promo & 1) << 14) | ((cap & 0x1F) << 15) | ((moved & 0x1F) << 20);
+    }
+    function moveTo(m)    { return m & 0x7F; }
+    function moveFrom(m)  { return (m >>> 7) & 0x7F; }
+    function movePromo(m) { return (m >>> 14) & 1; }
+    function moveCap(m)   { return (m >>> 15) & 0x1F; }
+    function movePiece(m) { return (m >>> 20) & 0x1F; }
+
+    const ZOB_B_LO = new Int32Array(81 * 32);
+    const ZOB_B_HI = new Int32Array(81 * 32);
+    const ZOB_H_LO = new Int32Array(2 * 8 * 20);
+    const ZOB_H_HI = new Int32Array(2 * 8 * 20);
+    let ZOB_T_LO = 0, ZOB_T_HI = 0;
+
+    (function initZobrist() {
+      let s1 = 0x9E3779B9, s2 = 0x85EBCA6B;
+      function rnd1() { s1 ^= s1 << 13; s1 ^= s1 >>> 17; s1 ^= s1 << 5; return s1 | 0; }
+      function rnd2() { s2 ^= s2 << 15; s2 ^= s2 >>> 13; s2 ^= s2 << 7; return s2 | 0; }
+      for (let i = 0; i < ZOB_B_LO.length; i++) { ZOB_B_LO[i] = rnd1(); ZOB_B_HI[i] = rnd2(); }
+      for (let i = 0; i < ZOB_H_LO.length; i++) { ZOB_H_LO[i] = rnd1(); ZOB_H_HI[i] = rnd2(); }
+      ZOB_T_LO = rnd1(); ZOB_T_HI = rnd2();
+    })();
+
+    const PST_SENTE = new Int32Array(15 * 81);
+    const PST_GOTE  = new Int32Array(15 * 81);
+    (function initPST() {
+      for (let ap = 1; ap <= 14; ap++) {
+        for (let sq = 0; sq < 81; sq++) {
+          const r = (sq / 9) | 0;
+          const c = sq % 9;
+          const advS = 8 - r;
+          const advG = r;
+          const centerBonus = (4 - Math.abs(c - 4)) * 6;
+
+          let bs = PIECE_VAL[ap];
+          let bg = PIECE_VAL[ap];
+
+          if (ap === FU) {
+            bs += advS * 7;
+            bg += advG * 7;
+          } else if (ap === KY || ap === KE) {
+            bs += advS * 6;
+            bg += advG * 6;
+          } else if (ap === GI || ap === KI || (ap >= TO && ap <= NG)) {
+            bs += advS * 8 + centerBonus;
+            bg += advG * 8 + centerBonus;
+          } else if (ap === KA || ap === HI) {
+            bs += advS * 5 + centerBonus;
+            bg += advG * 5 + centerBonus;
+          } else if (ap === UM || ap === RY) {
+            bs += 62 + centerBonus * 2;
+            bg += 62 + centerBonus * 2;
+          } else if (ap === OU) {
+            bs += (r >= 7 ? 32 : -45) + (Math.abs(c - 4) >= 2 ? 28 : (sq === 76 ? -40 : 0));
+            bg += (r <= 1 ? 32 : -45) + (Math.abs(c - 4) >= 2 ? 28 : (sq === 4 ? -40 : 0));
+          }
+          PST_SENTE[ap * 81 + sq] = bs;
+          PST_GOTE[ap * 81 + sq] = bg;
+        }
+      }
+    })();
+
+    const STEP_SENTE_GOLD   = [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,0]];
+    const STEP_GOTE_GOLD    = [[1,-1],[1,0],[1,1],[0,-1],[0,1],[-1,0]];
+    const STEP_SENTE_SILVER = [[-1,-1],[-1,0],[-1,1],[1,-1],[1,1]];
+    const STEP_GOTE_SILVER  = [[1,-1],[1,0],[1,1],[-1,-1],[-1,1]];
+    const STEP_KING         = [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+    const DIR_ROOK          = [[-1,0],[1,0],[0,-1],[0,1]];
+    const DIR_BISHOP        = [[-1,-1],[-1,1],[1,-1],[1,1]];
+
+    class FastPosition {
+      constructor() {
+        this.board = new Int8Array(81);
+        this.senteHand = new Uint8Array(8);
+        this.goteHand = new Uint8Array(8);
+        this.turn = SENTE;
+        this.senteKing = 76;
+        this.goteKing = 4;
+        this.hashLo = 0;
+        this.hashHi = 0;
+        this.incEval = 0;
+
+        this.sp = 0;
+        this.uMove = new Int32Array(256);
+        this.uCap = new Int8Array(256);
+        this.uHashLo = new Int32Array(256);
+        this.uHashHi = new Int32Array(256);
+        this.uEval = new Int32Array(256);
+        this.uSK = new Uint8Array(256);
+        this.uGK = new Uint8Array(256);
+      }
+
+      loadFromState(data) {
+        this.board.set(data.board);
+        this.senteHand.set(data.senteHand);
+        this.goteHand.set(data.goteHand);
+        this.turn = data.turn;
+        this.sp = 0;
+        this.recomputeAll();
+      }
+
+      recomputeAll() {
+        let lo = 0, hi = 0, ev = 0;
+        for (let sq = 0; sq < 81; sq++) {
+          const p = this.board[sq];
+          if (p !== 0) {
+            if (p === OU) this.senteKing = sq;
+            else if (p === -OU) this.goteKing = sq;
+            const zi = sq * 32 + (p + 15);
+            lo ^= ZOB_B_LO[zi];
+            hi ^= ZOB_B_HI[zi];
+            const ap = Math.abs(p);
+            ev += p > 0 ? PST_SENTE[ap * 81 + sq] : -PST_GOTE[ap * 81 + sq];
+          }
+        }
+        for (let pt = 1; pt <= 7; pt++) {
+          const sc = this.senteHand[pt];
+          if (sc > 0) {
+            lo ^= ZOB_H_LO[pt * 20 + sc];
+            hi ^= ZOB_H_HI[pt * 20 + sc];
+            ev += sc * HAND_VAL[pt];
+          }
+          const gc = this.goteHand[pt];
+          if (gc > 0) {
+            lo ^= ZOB_H_LO[160 + pt * 20 + gc];
+            hi ^= ZOB_H_HI[160 + pt * 20 + gc];
+            ev -= gc * HAND_VAL[pt];
+          }
+        }
+        if (this.turn === GOTE) {
+          lo ^= ZOB_T_LO;
+          hi ^= ZOB_T_HI;
+        }
+        this.hashLo = lo;
+        this.hashHi = hi;
+        this.incEval = ev;
+      }
+
+      makeMove(m) {
+        const idx = this.sp++;
+        const from = moveFrom(m);
+        const to = moveTo(m);
+        const promo = movePromo(m);
+        const side = this.turn;
+        const cap = this.board[to];
+
+        this.uMove[idx] = m;
+        this.uCap[idx] = cap;
+        this.uHashLo[idx] = this.hashLo;
+        this.uHashHi[idx] = this.hashHi;
+        this.uEval[idx] = this.incEval;
+        this.uSK[idx] = this.senteKing;
+        this.uGK[idx] = this.goteKing;
+
+        let lo = this.hashLo;
+        let hi = this.hashHi;
+        let ev = this.incEval;
+
+        if (from >= 81) {
+          const pt = from - 81;
+          const placed = side * pt;
+          if (side === SENTE) {
+            const c = this.senteHand[pt];
+            lo ^= ZOB_H_LO[pt * 20 + c];
+            hi ^= ZOB_H_HI[pt * 20 + c];
+            this.senteHand[pt] = c - 1;
+            if (c - 1 > 0) { lo ^= ZOB_H_LO[pt * 20 + (c - 1)]; hi ^= ZOB_H_HI[pt * 20 + (c - 1)]; }
+            ev += PST_SENTE[pt * 81 + to] - HAND_VAL[pt];
+          } else {
+            const c = this.goteHand[pt];
+            lo ^= ZOB_H_LO[160 + pt * 20 + c];
+            hi ^= ZOB_H_HI[160 + pt * 20 + c];
+            this.goteHand[pt] = c - 1;
+            if (c - 1 > 0) { lo ^= ZOB_H_LO[160 + pt * 20 + (c - 1)]; hi ^= ZOB_H_HI[160 + pt * 20 + (c - 1)]; }
+            ev -= PST_GOTE[pt * 81 + to] - HAND_VAL[pt];
+          }
+          this.board[to] = placed;
+          const zi = to * 32 + (placed + 15);
+          lo ^= ZOB_B_LO[zi];
+          hi ^= ZOB_B_HI[zi];
+        } else {
+          const moved = this.board[from];
+          const apMoved = Math.abs(moved);
+          this.board[from] = 0;
+
+          const zFrom = from * 32 + (moved + 15);
+          lo ^= ZOB_B_LO[zFrom];
+          hi ^= ZOB_B_HI[zFrom];
+          ev -= side === SENTE ? PST_SENTE[apMoved * 81 + from] : -PST_GOTE[apMoved * 81 + from];
+
+          if (cap !== 0) {
+            const zCap = to * 32 + (cap + 15);
+            lo ^= ZOB_B_LO[zCap];
+            hi ^= ZOB_B_HI[zCap];
+            const apCap = Math.abs(cap);
+            const unpCap = UNPROMO_MAP[apCap];
+
+            if (side === SENTE) {
+              ev += PST_GOTE[apCap * 81 + to];
+              const c = this.senteHand[unpCap];
+              if (c > 0) { lo ^= ZOB_H_LO[unpCap * 20 + c]; hi ^= ZOB_H_HI[unpCap * 20 + c]; }
+              this.senteHand[unpCap] = c + 1;
+              lo ^= ZOB_H_LO[unpCap * 20 + (c + 1)];
+              hi ^= ZOB_H_HI[unpCap * 20 + (c + 1)];
+              ev += HAND_VAL[unpCap];
+            } else {
+              ev -= PST_SENTE[apCap * 81 + to];
+              const c = this.goteHand[unpCap];
+              if (c > 0) { lo ^= ZOB_H_LO[160 + unpCap * 20 + c]; hi ^= ZOB_H_HI[160 + unpCap * 20 + c]; }
+              this.goteHand[unpCap] = c + 1;
+              lo ^= ZOB_H_LO[160 + unpCap * 20 + (c + 1)];
+              hi ^= ZOB_H_HI[160 + unpCap * 20 + (c + 1)];
+              ev -= HAND_VAL[unpCap];
+            }
+          }
+
+          const apFinal = promo ? PROMO_MAP[apMoved] : apMoved;
+          const finalPiece = side * apFinal;
+          this.board[to] = finalPiece;
+
+          const zTo = to * 32 + (finalPiece + 15);
+          lo ^= ZOB_B_LO[zTo];
+          hi ^= ZOB_B_HI[zTo];
+          ev += side === SENTE ? PST_SENTE[apFinal * 81 + to] : -PST_GOTE[apFinal * 81 + to];
+
+          if (finalPiece === OU) this.senteKing = to;
+          else if (finalPiece === -OU) this.goteKing = to;
+        }
+
+        this.turn = -side;
+        this.hashLo = lo ^ ZOB_T_LO;
+        this.hashHi = hi ^ ZOB_T_HI;
+        this.incEval = ev;
+      }
+
+      unmakeMove() {
+        const idx = --this.sp;
+        const m = this.uMove[idx];
+        const from = moveFrom(m);
+        const to = moveTo(m);
+        const promo = movePromo(m);
+        const side = -this.turn;
+        const cap = this.uCap[idx];
+
+        if (from >= 81) {
+          const pt = from - 81;
+          this.board[to] = 0;
+          if (side === SENTE) this.senteHand[pt]++;
+          else this.goteHand[pt]++;
+        } else {
+          const cur = this.board[to];
+          const orig = promo ? side * UNPROMO_MAP[Math.abs(cur)] : cur;
+          this.board[from] = orig;
+          this.board[to] = cap;
+          if (cap !== 0) {
+            const unp = UNPROMO_MAP[Math.abs(cap)];
+            if (side === SENTE) this.senteHand[unp]--;
+            else this.goteHand[unp]--;
+          }
+        }
+
+        this.turn = side;
+        this.hashLo = this.uHashLo[idx];
+        this.hashHi = this.uHashHi[idx];
+        this.incEval = this.uEval[idx];
+        this.senteKing = this.uSK[idx];
+        this.goteKing = this.uGK[idx];
+      }
+    }
+
+    function isSquareAttacked(pos, sq, bySide) {
+      const b = pos.board;
+      const r = (sq / 9) | 0;
+      const c = sq % 9;
+
+      const pawnR = r + bySide;
+      if (pawnR >= 0 && pawnR < 9 && b[pawnR * 9 + c] === bySide * FU) return true;
+
+      const knR = r + 2 * bySide;
+      if (knR >= 0 && knR < 9) {
+        if (c - 1 >= 0 && b[knR * 9 + c - 1] === bySide * KE) return true;
+        if (c + 1 < 9 && b[knR * 9 + c + 1] === bySide * KE) return true;
+      }
+
+      for (let i = 0; i < 8; i++) {
+        const dr = STEP_KING[i][0], dc = STEP_KING[i][1];
+        const nr = r + dr, nc = c + dc;
+        if (nr < 0 || nr >= 9 || nc < 0 || nc >= 9) continue;
+        const p = b[nr * 9 + nc];
+        if (p === 0 || (p > 0 ? 1 : -1) !== bySide) continue;
+        const ap = Math.abs(p);
+        if (ap === OU || ap === UM || ap === RY) return true;
+        const vr = -dr, vc = -dc;
+        if (ap === KI || (ap >= TO && ap <= NG)) {
+          if (vr === -bySide || vr === 0 || (vr === bySide && vc === 0)) return true;
+        } else if (ap === GI) {
+          if (vr === -bySide || (vr === bySide && vc !== 0)) return true;
+        }
+      }
+
+      for (let d = 0; d < 4; d++) {
+        const dr = DIR_ROOK[d][0], dc = DIR_ROOK[d][1];
+        let nr = r + dr, nc = c + dc;
+        while (nr >= 0 && nr < 9 && nc >= 0 && nc < 9) {
+          const p = b[nr * 9 + nc];
+          if (p !== 0) {
+            if ((p > 0 ? 1 : -1) === bySide) {
+              const ap = Math.abs(p);
+              if (ap === HI || ap === RY) return true;
+              if (ap === KY && dr === bySide && dc === 0) return true;
+            }
+            break;
+          }
+          nr += dr; nc += dc;
+        }
+      }
+
+      for (let d = 0; d < 4; d++) {
+        const dr = DIR_BISHOP[d][0], dc = DIR_BISHOP[d][1];
+        let nr = r + dr, nc = c + dc;
+        while (nr >= 0 && nr < 9 && nc >= 0 && nc < 9) {
+          const p = b[nr * 9 + nc];
+          if (p !== 0) {
+            if ((p > 0 ? 1 : -1) === bySide) {
+              const ap = Math.abs(p);
+              if (ap === KA || ap === UM) return true;
+            }
+            break;
+          }
+          nr += dr; nc += dc;
+        }
+      }
+      return false;
+    }
+
+    function isKingInCheck(pos, side) {
+      return isSquareAttacked(pos, side === SENTE ? pos.senteKing : pos.goteKing, -side);
+    }
+
+    const PAWN_FILE_FLAGS = new Uint8Array(9);
+
+    function generateLegalMovesInto(pos, outBuf, capturesOnly) {
+      let count = 0;
+      const side = pos.turn;
+      const b = pos.board;
+      const inCheckNow = isKingInCheck(pos, side);
+      const kingSq = side === SENTE ? pos.senteKing : pos.goteKing;
+      const kr = (kingSq / 9) | 0;
+      const kc = kingSq % 9;
+
+      const tryPush = (from, to, promo, cap, ap) => {
+        const m = encodeMove(from, to, promo, cap, ap);
+        pos.makeMove(m);
+
+        let illegal = false;
+        if (inCheckNow || from === kingSq) {
+          illegal = isKingInCheck(pos, side);
+        } else if (from < 81) {
+          const fr = (from / 9) | 0;
+          const fc = from % 9;
+          if (fr === kr || fc === kc || Math.abs(fr - kr) === Math.abs(fc - kc)) {
+            illegal = isKingInCheck(pos, side);
+          }
+        }
+
+        if (!illegal && from === 81 + FU) {
+          const oppK = side === SENTE ? pos.goteKing : pos.senteKing;
+          if (to === oppK + 9 * side && isKingInCheck(pos, -side)) {
+            const subBuf = new Int32Array(128);
+            if (generateLegalMovesInto(pos, subBuf, false) === 0) illegal = true;
+          }
+        }
+
+        pos.unmakeMove();
+        if (!illegal) outBuf[count++] = m;
+      };
+
+      for (let sq = 0; sq < 81; sq++) {
+        const p = b[sq];
+        if (p === 0 || (p > 0 ? 1 : -1) !== side) continue;
+        const ap = Math.abs(p);
+        const r = (sq / 9) | 0;
+        const c = sq % 9;
+
+        const stepTo = (nr, nc) => {
+          if (nr < 0 || nr >= 9 || nc < 0 || nc >= 9) return;
+          const to = nr * 9 + nc;
+          const target = b[to];
+          if (target !== 0 && (target > 0 ? 1 : -1) === side) return;
+          const cap = target !== 0 ? Math.abs(target) : 0;
+
+          const canPromo = PROMO_MAP[ap] !== 0 && (side === SENTE ? (r <= 2 || nr <= 2) : (r >= 6 || nr >= 6));
+          const mustPromo = ((ap === FU || ap === KY) && (side === SENTE ? nr === 0 : nr === 8)) ||
+                            (ap === KE && (side === SENTE ? nr <= 1 : nr >= 7));
+
+          if (capturesOnly && cap === 0 && !canPromo) return;
+
+          if (canPromo) {
+            tryPush(sq, to, 1, cap, ap);
+            if (!mustPromo && !capturesOnly) tryPush(sq, to, 0, cap, ap);
+          } else {
+            tryPush(sq, to, 0, cap, ap);
+          }
+        };
+
+        const slideDirs = (dirs) => {
+          for (let d = 0; d < dirs.length; d++) {
+            const dr = dirs[d][0], dc = dirs[d][1];
+            let nr = r + dr, nc = c + dc;
+            while (nr >= 0 && nr < 9 && nc >= 0 && nc < 9) {
+              const to = nr * 9 + nc;
+              const target = b[to];
+              if (target !== 0 && (target > 0 ? 1 : -1) === side) break;
+              const cap = target !== 0 ? Math.abs(target) : 0;
+
+              const canPromo = PROMO_MAP[ap] !== 0 && (side === SENTE ? (r <= 2 || nr <= 2) : (r >= 6 || nr >= 6));
+              const mustPromo = (ap === KY) && (side === SENTE ? nr === 0 : nr === 8);
+
+              if (!capturesOnly || cap !== 0 || canPromo) {
+                if (canPromo) {
+                  tryPush(sq, to, 1, cap, ap);
+                  if (!mustPromo && !capturesOnly) tryPush(sq, to, 0, cap, ap);
+                } else {
+                  tryPush(sq, to, 0, cap, ap);
+                }
+              }
+              if (target !== 0) break;
+              nr += dr; nc += dc;
+            }
+          }
+        };
+
+        if (ap === FU) stepTo(r - side, c);
+        else if (ap === KY) slideDirs([[-side, 0]]);
+        else if (ap === KE) { stepTo(r - 2 * side, c - 1); stepTo(r - 2 * side, c + 1); }
+        else if (ap === GI) {
+          const st = side === SENTE ? STEP_SENTE_SILVER : STEP_GOTE_SILVER;
+          for (let i = 0; i < 5; i++) stepTo(r + st[i][0], c + st[i][1]);
+        } else if (ap === KI || (ap >= TO && ap <= NG)) {
+          const st = side === SENTE ? STEP_SENTE_GOLD : STEP_GOTE_GOLD;
+          for (let i = 0; i < 6; i++) stepTo(r + st[i][0], c + st[i][1]);
+        } else if (ap === OU) {
+          for (let i = 0; i < 8; i++) stepTo(r + STEP_KING[i][0], c + STEP_KING[i][1]);
+        } else if (ap === KA) slideDirs(DIR_BISHOP);
+        else if (ap === HI) slideDirs(DIR_ROOK);
+        else if (ap === UM) {
+          slideDirs(DIR_BISHOP);
+          for (let i = 0; i < 4; i++) stepTo(r + DIR_ROOK[i][0], c + DIR_ROOK[i][1]);
+        } else if (ap === RY) {
+          slideDirs(DIR_ROOK);
+          for (let i = 0; i < 4; i++) stepTo(r + DIR_BISHOP[i][0], c + DIR_BISHOP[i][1]);
+        }
+      }
+
+      if (!capturesOnly) {
+        const hand = side === SENTE ? pos.senteHand : pos.goteHand;
+        PAWN_FILE_FLAGS.fill(0);
+        if (hand[FU] > 0) {
+          for (let sq = 0; sq < 81; sq++) {
+            if (b[sq] === side * FU) PAWN_FILE_FLAGS[sq % 9] = 1;
+          }
+        }
+        for (let hi = 0; hi < 7; hi++) {
+          const pt = HAND_TYPES[hi];
+          if (hand[pt] === 0) continue;
+          for (let sq = 0; sq < 81; sq++) {
+            if (b[sq] !== 0) continue;
+            const r = (sq / 9) | 0;
+            const c = sq % 9;
+            if (pt === FU && (PAWN_FILE_FLAGS[c] || (side === SENTE ? r === 0 : r === 8))) continue;
+            if (pt === KY && (side === SENTE ? r === 0 : r === 8)) continue;
+            if (pt === KE && (side === SENTE ? r <= 1 : r >= 7)) continue;
+            tryPush(81 + pt, sq, 0, 0, pt);
+          }
+        }
+      }
+      return count;
+    }
+
+    function generateLegalMovesArray(pos) {
+      const buf = new Int32Array(600);
+      const n = generateLegalMovesInto(pos, buf, false);
+      const arr = new Array(n);
+      for (let i = 0; i < n; i++) arr[i] = buf[i];
+      return arr;
+    }
+
+    function evaluateSuishoKPPT(pos) {
+      let ev = pos.incEval;
+      const b = pos.board;
+      const sk = pos.senteKing, gk = pos.goteKing;
+      const skr = (sk / 9) | 0, skc = sk % 9;
+      const gkr = (gk / 9) | 0, gkc = gk % 9;
+
+      let sDef = 0, sAtt = 0, gDef = 0, gAtt = 0;
+      for (let i = 0; i < 8; i++) {
+        const dr = STEP_KING[i][0], dc = STEP_KING[i][1];
+        const sr = skr + dr, sc = skc + dc;
+        if (sr >= 0 && sr < 9 && sc >= 0 && sc < 9) {
+          const sq = sr * 9 + sc;
+          const p = b[sq];
+          if (p > 0) sDef += (p === KI || p === GI || (p >= TO && p <= NG)) ? 34 : 14;
+          else if (p < 0) {
+            const ap = -p;
+            sAtt += (ap === RY || ap === UM || ap === KI || ap >= TO) ? 58 : 30;
+          }
+          if (isSquareAttacked(pos, sq, GOTE)) sAtt += 22;
+        }
+        const gr = gkr + dr, gc = gkc + dc;
+        if (gr >= 0 && gr < 9 && gc >= 0 && gc < 9) {
+          const sq = gr * 9 + gc;
+          const p = b[sq];
+          if (p < 0) {
+            const ap = -p;
+            gDef += (ap === KI || ap === GI || (ap >= TO && ap <= NG)) ? 34 : 14;
+          } else if (p > 0) {
+            gAtt += (p === RY || p === UM || p === KI || p >= TO) ? 58 : 30;
+          }
+          if (isSquareAttacked(pos, sq, SENTE)) gAtt += 22;
+        }
+      }
+
+      ev += (sDef - gDef);
+      ev += (gAtt * (1 + (gAtt > 80 ? 0.35 : 0))) - (sAtt * (1 + (sAtt > 80 ? 0.35 : 0)));
+
+      let sMajor = 0, gMajor = 0;
+      for (let sq = 0; sq < 81; sq++) {
+        const p = b[sq];
+        if (p === 0) continue;
+        const ap = Math.abs(p);
+        if (ap === HI || ap === RY) {
+          const r = (sq / 9) | 0, c = sq % 9;
+          const aheadSq = p > 0 ? (r > 0 ? (r - 1) * 9 + c : -1) : (r < 8 ? (r + 1) * 9 + c : -1);
+          const clearBonus = (aheadSq >= 0 && b[aheadSq] !== p * FU) ? 24 : 0;
+          if (p > 0) sMajor += clearBonus + (r <= 2 ? 42 : 0);
+          else gMajor += clearBonus + (r >= 6 ? 42 : 0);
+        } else if (ap === KA || ap === UM) {
+          const r = (sq / 9) | 0, c = sq % 9;
+          const distOpp = p > 0 ? (Math.abs(r - gkr) + Math.abs(c - gkc)) : (Math.abs(r - skr) + Math.abs(c - skc));
+          if (p > 0) sMajor += Math.max(0, 12 - distOpp) * 5;
+          else gMajor += Math.max(0, 12 - distOpp) * 5;
+        }
+      }
+      ev += (sMajor - gMajor);
+
+      const sHandPower = pos.senteHand[KI] * 2 + pos.senteHand[GI] * 2 + pos.senteHand[HI] * 3 + pos.senteHand[KA] * 3 + pos.senteHand[KE];
+      const gHandPower = pos.goteHand[KI] * 2 + pos.goteHand[GI] * 2 + pos.goteHand[HI] * 3 + pos.goteHand[KA] * 3 + pos.goteHand[KE];
+      if (gAtt >= 40) ev += sHandPower * 14;
+      if (sAtt >= 40) ev -= gHandPower * 14;
+
+      return ev | 0;
+    }
+
+    let TT_SIZE = 1 << 20;
+    let TT_MASK = TT_SIZE - 1;
+    let ttKeyLo = new Int32Array(TT_SIZE);
+    let ttKeyHi = new Int32Array(TT_SIZE);
+    let ttDepth = new Int8Array(TT_SIZE);
+    let ttFlag  = new Uint8Array(TT_SIZE);
+    let ttScore = new Int32Array(TT_SIZE);
+    let ttMove  = new Int32Array(TT_SIZE);
+
+    function configureTTSize(bits) {
+      const target = 1 << bits;
+      if (target !== TT_SIZE) {
+        TT_SIZE = target;
+        TT_MASK = TT_SIZE - 1;
+        ttKeyLo = new Int32Array(TT_SIZE);
+        ttKeyHi = new Int32Array(TT_SIZE);
+        ttDepth = new Int8Array(TT_SIZE);
+        ttFlag  = new Uint8Array(TT_SIZE);
+        ttScore = new Int32Array(TT_SIZE);
+        ttMove  = new Int32Array(TT_SIZE);
+      }
+    }
+
+    const OPENING_BOOK = {
+      '': ['7g7f', '2g2f', '5g5f'],
+      '7g7f': ['3c3d', '8c8d'],
+      '7g7f,3c3d': ['2g2f', '6g6f', '7f7e'],
+      '7g7f,8c8d': ['2g2f', '6g6f', '7h6h'],
+      '7g7f,3c3d,2g2f': ['4c4d', '8c8d', '2b8h+'],
+      '7g7f,8c8d,2g2f': ['8d8e', '4a3b', '3c3d'],
+      '7g7f,8c8d,2g2f,8d8e': ['8h7g', '6i7h'],
+      '2g2f': ['8c8d', '3c3d'],
+      '2g2f,8c8d': ['2f2e', '7g7f'],
+      '2g2f,8c8d,2f2e': ['8d8e', '4a3b'],
+      '2g2f,8c8d,2f2e,8d8e': ['6i7h', '7g7f']
+    };
+
+    function moveToCoord(m) {
+      const from = moveFrom(m), to = moveTo(m), promo = movePromo(m);
+      const tr = (to / 9) | 0, tc = to % 9;
+      const toStr = (9 - tc) + String.fromCharCode(97 + tr);
+      if (from >= 81) return ['', 'P', 'L', 'N', 'S', 'G', 'B', 'R'][from - 81] + '*' + toStr;
+      const fr = (from / 9) | 0, fc = from % 9;
+      return (9 - fc) + String.fromCharCode(97 + fr) + toStr + (promo ? '+' : '');
+    }
+
+    const MAX_PLY = 64;
+    const PLY_MOVES = Array.from({ length: MAX_PLY }, () => new Int32Array(600));
+    const PLY_SCORES = Array.from({ length: MAX_PLY }, () => new Int32Array(600));
+    const KILLER_1 = new Int32Array(MAX_PLY);
+    const KILLER_2 = new Int32Array(MAX_PLY);
+    const HISTORY_HEURISTIC = new Int32Array(15 * 81);
+    const COUNTER_MOVE = new Int32Array(15 * 81);
+
+    const LMR_TABLE = new Int8Array(36 * 64);
+    (function initLMR() {
+      for (let d = 1; d < 36; d++) {
+        for (let m = 1; m < 64; m++) {
+          LMR_TABLE[d * 64 + m] = Math.max(0, Math.floor(0.75 + Math.log(d) * Math.log(m) / 2.15));
+        }
+      }
+    })();
+
+    let nodesVisited = 0;
+    let searchDeadline = 0;
+    let searchAborted = false;
+
+    function scoreAndSortMoves(moves, scores, count, ttBest, ply, prevMove) {
+      const k1 = ply < MAX_PLY ? KILLER_1[ply] : 0;
+      const k2 = ply < MAX_PLY ? KILLER_2[ply] : 0;
+      const cm = prevMove ? COUNTER_MOVE[movePiece(prevMove) * 81 + moveTo(prevMove)] : 0;
+
+      for (let i = 0; i < count; i++) {
+        const m = moves[i];
+        if (m === ttBest) { scores[i] = 2000000; continue; }
+        let sc = 0;
+        const cap = moveCap(m), promo = movePromo(m), ap = movePiece(m), to = moveTo(m);
+        if (cap > 0) sc += 500000 + PIECE_VAL[cap] * 12 - PIECE_VAL[ap];
+        if (promo) sc += 180000;
+        if (m === k1) sc += 120000;
+        else if (m === k2) sc += 100000;
+        else if (m === cm) sc += 80000;
+        else sc += HISTORY_HEURISTIC[ap * 81 + to];
+        scores[i] = sc;
+      }
+
+      for (let i = 1; i < count; i++) {
+        const tm = moves[i], ts = scores[i];
+        let j = i - 1;
+        while (j >= 0 && scores[j] < ts) {
+          moves[j + 1] = moves[j];
+          scores[j + 1] = scores[j];
+          j--;
+        }
+        moves[j + 1] = tm;
+        scores[j + 1] = ts;
+      }
+    }
+
+    function quiescence(pos, alpha, beta, ply, qDepth) {
+      nodesVisited++;
+      if ((nodesVisited & 4095) === 0 && performance.now() >= searchDeadline) {
+        searchAborted = true;
+        return 0;
+      }
+      const inCheck = isKingInCheck(pos, pos.turn);
+      if (!inCheck) {
+        const standPat = pos.turn === SENTE ? evaluateSuishoKPPT(pos) : -evaluateSuishoKPPT(pos);
+        if (standPat >= beta) return beta;
+        if (standPat > alpha) alpha = standPat;
+        if (qDepth >= 6 || ply >= MAX_PLY - 1) return standPat;
+      } else if (qDepth >= 8 || ply >= MAX_PLY - 1) {
+        return pos.turn === SENTE ? evaluateSuishoKPPT(pos) : -evaluateSuishoKPPT(pos);
+      }
+
+      const moves = PLY_MOVES[ply];
+      const scores = PLY_SCORES[ply];
+      const count = generateLegalMovesInto(pos, moves, !inCheck);
+      if (inCheck && count === 0) return -29000 + ply;
+
+      scoreAndSortMoves(moves, scores, count, 0, ply, 0);
+      for (let i = 0; i < count; i++) {
+        pos.makeMove(moves[i]);
+        const sc = -quiescence(pos, -beta, -alpha, ply + 1, qDepth + 1);
+        pos.unmakeMove();
+        if (searchAborted) return 0;
+        if (sc >= beta) return beta;
+        if (sc > alpha) alpha = sc;
+      }
+      return alpha;
+    }
+
+    function pvs(pos, depth, alpha, beta, ply, allowNull, prevMove) {
+      nodesVisited++;
+      if ((nodesVisited & 4095) === 0 && performance.now() >= searchDeadline) {
+        searchAborted = true;
+        return 0;
+      }
+
+      const isPv = (beta - alpha) > 1;
+      const origAlpha = alpha;
+      const idx = pos.hashLo & TT_MASK;
+      let ttBest = 0;
+
+      if (ttFlag[idx] !== 0 && ttKeyLo[idx] === pos.hashLo && ttKeyHi[idx] === pos.hashHi) {
+        ttBest = ttMove[idx];
+        if (ttDepth[idx] >= depth && ply > 0 && !isPv) {
+          let sc = ttScore[idx];
+          if (sc > 27000) sc -= ply;
+          else if (sc < -27000) sc += ply;
+          const fl = ttFlag[idx];
+          if (fl === 1) return sc;
+          if (fl === 2 && sc >= beta) return sc;
+          if (fl === 3 && sc <= alpha) return sc;
+        }
+      }
+
+      const inCheck = isKingInCheck(pos, pos.turn);
+      if (inCheck) depth++;
+
+      if (depth <= 0 || ply >= MAX_PLY - 1) {
+        return quiescence(pos, alpha, beta, ply, 0);
+      }
+
+      const staticEval = pos.turn === SENTE ? evaluateSuishoKPPT(pos) : -evaluateSuishoKPPT(pos);
+
+      if (!isPv && !inCheck && ply > 0) {
+        if (depth <= 4 && staticEval - 135 * depth >= beta) return staticEval;
+        if (depth <= 2 && staticEval + 320 * depth <= alpha) {
+          const qSc = quiescence(pos, alpha, beta, ply, 0);
+          if (qSc <= alpha) return qSc;
+        }
+        if (allowNull && depth >= 3 && staticEval >= beta) {
+          pos.turn = -pos.turn;
+          pos.hashLo ^= ZOB_T_LO;
+          pos.hashHi ^= ZOB_T_HI;
+          const R = depth >= 6 ? 3 : 2;
+          const nullSc = -pvs(pos, depth - 1 - R, -beta, -beta + 1, ply + 1, false, 0);
+          pos.turn = -pos.turn;
+          pos.hashLo ^= ZOB_T_LO;
+          pos.hashHi ^= ZOB_T_HI;
+          if (searchAborted) return 0;
+          if (nullSc >= beta) return beta;
+        }
+      }
+
+      const moves = PLY_MOVES[ply];
+      const scores = PLY_SCORES[ply];
+      const count = generateLegalMovesInto(pos, moves, false);
+      if (count === 0) return inCheck ? (-29000 + ply) : 0;
+
+      scoreAndSortMoves(moves, scores, count, ttBest, ply, prevMove);
+
+      let bestScore = -Infinity;
+      let bestMove = moves[0];
+
+      for (let i = 0; i < count; i++) {
+        const m = moves[i];
+        const isQuiet = moveCap(m) === 0 && movePromo(m) === 0;
+        if (!isPv && !inCheck && isQuiet && depth <= 3 && i >= (6 + depth * 5)) continue;
+
+        pos.makeMove(m);
+        let sc;
+        if (i === 0) {
+          sc = -pvs(pos, depth - 1, -beta, -alpha, ply + 1, true, m);
+        } else {
+          let red = 0;
+          if (depth >= 3 && i >= 3 && !inCheck && isQuiet) {
+            red = LMR_TABLE[Math.min(35, depth) * 64 + Math.min(63, i)];
+            if (!isPv) red++;
+            red = Math.min(depth - 1, red);
+          }
+          sc = -pvs(pos, depth - 1 - red, -alpha - 1, -alpha, ply + 1, true, m);
+          if (!searchAborted && sc > alpha && red > 0) {
+            sc = -pvs(pos, depth - 1, -alpha - 1, -alpha, ply + 1, true, m);
+          }
+          if (!searchAborted && sc > alpha && sc < beta) {
+            sc = -pvs(pos, depth - 1, -beta, -alpha, ply + 1, true, m);
+          }
+        }
+        pos.unmakeMove();
+
+        if (searchAborted) return 0;
+
+        if (sc > bestScore) { bestScore = sc; bestMove = m; }
+        if (sc > alpha) {
+          alpha = sc;
+          if (alpha >= beta) {
+            if (isQuiet) {
+              if (KILLER_1[ply] !== m) {
+                KILLER_2[ply] = KILLER_1[ply];
+                KILLER_1[ply] = m;
+              }
+              const hIdx = movePiece(m) * 81 + moveTo(m);
+              HISTORY_HEURISTIC[hIdx] = Math.min(60000, HISTORY_HEURISTIC[hIdx] + depth * depth);
+              if (prevMove) COUNTER_MOVE[movePiece(prevMove) * 81 + moveTo(prevMove)] = m;
+            }
+            break;
+          }
+        }
+      }
+
+      let storeScore = bestScore;
+      if (storeScore > 27000) storeScore += ply;
+      else if (storeScore < -27000) storeScore -= ply;
+
+      ttKeyLo[idx] = pos.hashLo;
+      ttKeyHi[idx] = pos.hashHi;
+      ttDepth[idx] = depth;
+      ttScore[idx] = storeScore;
+      ttMove[idx] = bestMove;
+      ttFlag[idx] = bestScore <= origAlpha ? 3 : (bestScore >= beta ? 2 : 1);
+
+      return bestScore;
+    }
+
+    function runSearchCore(pos, opts) {
+      const startTime = performance.now();
+      const effectiveMs = Math.max(80, (opts.timeLimitMs || 53000) - 250);
+      searchDeadline = startTime + effectiveMs;
+      searchAborted = false;
+      nodesVisited = 0;
+
+      KILLER_1.fill(0);
+      KILLER_2.fill(0);
+      for (let i = 0; i < HISTORY_HEURISTIC.length; i++) HISTORY_HEURISTIC[i] >>= 2;
+
+      const rootSide = pos.turn;
+      const rootMoves = generateLegalMovesArray(pos);
+      if (rootMoves.length === 0) return { bestMove: 0, depth: 0 };
+
+      const tmpCheckBuf = new Int32Array(600);
+      for (let i = 0; i < rootMoves.length; i++) {
+        const m = rootMoves[i];
+        pos.makeMove(m);
+        const oppChk = isKingInCheck(pos, pos.turn);
+        const oppCnt = oppChk ? generateLegalMovesInto(pos, tmpCheckBuf, false) : 1;
+        pos.unmakeMove();
+        if (oppChk && oppCnt === 0) return { bestMove: m, depth: 99 };
+      }
+
+      const workerId = opts.workerId || 0;
+      const histKey = (opts.coordHistory || []).join(',');
+      const bookPreferred = OPENING_BOOK[histKey] || [];
+      let scoredRoot = rootMoves.map((m, idx) => {
+        pos.makeMove(m);
+        const ev = evaluateSuishoKPPT(pos);
+        pos.unmakeMove();
+        let sc = rootSide === SENTE ? ev : -ev;
+        if (bookPreferred.length > 0 && bookPreferred.includes(moveToCoord(m))) sc += 48;
+        if (workerId > 0) sc += ((idx * 17 + workerId * 31) % 19) - 9;
+        return { move: m, score: sc };
+      });
+      scoredRoot.sort((a, b) => b.score - a.score);
+
+      let completedDepth = 1;
+      const startDepth = 2 + (workerId % 2);
+
+      for (let d = startDepth; d <= 34; d++) {
+        if (performance.now() >= searchDeadline) break;
+
+        let prevScore = scoredRoot[0].score;
+        let delta = 55 + (workerId % 3) * 15;
+        let alpha = d >= 4 ? prevScore - delta : -Infinity;
+        let beta  = d >= 4 ? prevScore + delta : Infinity;
+
+        let iterList = [];
+        let reSearch = true;
+
+        while (reSearch && !searchAborted) {
+          reSearch = false;
+          iterList = [];
+          let curAlpha = alpha;
+
+          for (let i = 0; i < scoredRoot.length; i++) {
+            const m = scoredRoot[i].move;
+            pos.makeMove(m);
+            let sc;
+            if (i === 0) {
+              sc = -pvs(pos, d - 1, -beta, -curAlpha, 1, true, m);
+            } else {
+              sc = -pvs(pos, d - 1, -curAlpha - 1, -curAlpha, 1, true, m);
+              if (!searchAborted && sc > curAlpha && sc < beta) {
+                sc = -pvs(pos, d - 1, -beta, -curAlpha, 1, true, m);
+              }
+            }
+            pos.unmakeMove();
+            if (searchAborted) break;
+
+            iterList.push({ move: m, score: sc });
+            if (sc > curAlpha) curAlpha = sc;
+          }
+
+          if (searchAborted) break;
+
+          iterList.sort((a, b) => b.score - a.score);
+          const topSc = iterList[0].score;
+          if (topSc <= alpha && alpha > -28000) {
+            alpha = Math.max(-Infinity, alpha - delta * 2);
+            delta *= 2;
+            reSearch = true;
+          } else if (topSc >= beta && beta < 28000) {
+            beta = Math.min(Infinity, beta + delta * 2);
+            delta *= 2;
+            reSearch = true;
+          }
+        }
+
+        if (searchAborted) break;
+
+        if (iterList.length > 0) {
+          scoredRoot = iterList;
+          completedDepth = d;
+          if (Math.abs(scoredRoot[0].score) >= 28000) break;
+        }
+      }
+
+      return { bestMove: scoredRoot[0].move, depth: completedDepth };
+    }
+
+    if (typeof self !== 'undefined' && typeof self.document === 'undefined') {
+      const wPos = new FastPosition();
+      self.onmessage = function(e) {
+        const msg = e.data;
+        if (!msg) return;
+        if (msg.type === 'init') {
+          configureTTSize(msg.ttBits || 20);
+          return;
+        }
+        if (msg.type === 'stop') {
+          searchAborted = true;
+          return;
+        }
+        if (msg.type === 'search') {
+          wPos.loadFromState(msg.state);
+          const res = runSearchCore(wPos, msg.opts);
+          self.postMessage({ type: 'done', searchId: msg.searchId, workerId: msg.workerId, data: res });
+        }
+      };
+    }
+  </script>
+
+  <!-- ======================================================================= -->
+  <!-- メインアプリケーションロジック（3画面・新規登録・部屋厳密フィルタ・AI）  -->
+  <!-- ======================================================================= -->
+  <script>
+    (function() {
+      'use strict';
+
+      // -------------------- 0. 会員アカウント永続化 & 棋力・部屋マッピング --------------------
+      const ACCOUNTS_STORAGE_KEY = 'shogi24_tokyo_accounts_v1';
+      const RANK_RATING_MAP = {
+        '九段': 3100, '八段': 2900, '七段': 2700, '六段': 2500, '五段': 2300, '四段': 2100,
+        '三段': 1950, '二段': 1750, '初段': 1550,
+        '1級': 1450, '2級': 1350, '3級': 1250, '4級': 1150, '5級': 1050, '10級': 550, '15級': 150
+      };
+
+      function getRoomCodeByRank(rankName) {
+        if (['四段', '五段', '六段', '七段', '八段', '九段'].includes(rankName)) return 'H'; // 高段
+        if (['初段', '二段', '三段'].includes(rankName)) return 'Y'; // 有段
+        return 'K'; // 級位
+      }
+
+      function loadSavedAccounts() {
+        try {
+          const raw = localStorage.getItem(ACCOUNTS_STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') return parsed;
+          }
+        } catch (e) {}
+        return {};
+      }
+
+      function saveAccountRecord(acc) {
+        try {
+          const all = loadSavedAccounts();
+          all[acc.userName.toLowerCase()] = acc;
+          localStorage.setItem(ACCOUNTS_STORAGE_KEY, JSON.stringify(all));
+        } catch (e) {}
+      }
+
+      // -------------------- 1. 並列思考エンジン初期化 --------------------
+      const miaoWorkerSrc = document.getElementById('miaoWorkerCode').textContent;
+      const MiaoEng = (new Function(
+        miaoWorkerSrc +
+        '\nreturn { SENTE, GOTE, FU, KY, KE, GI, KI, KA, HI, OU, TO, NY, NK, NG, UM, RY, HAND_TYPES, PROMO_MAP, UNPROMO_MAP, moveFrom, moveTo, movePromo, FastPosition, generateLegalMovesArray, isKingInCheck, configureTTSize, runSearchCore };'
+      ))();
+
+      const SENTE = 1, GOTE = -1;
+      const FU = 1, KY = 2, KE = 3, GI = 4, KI = 5, KA = 6, HI = 7, OU = 8;
+      const TO = 9, NY = 10, NK = 11, NG = 12, UM = 13, RY = 14;
+      const PROMO_MAP = [0, TO, NY, NK, NG, 0, UM, RY, 0, 0, 0, 0, 0, 0, 0];
+      const UNPROMO_MAP = [0, FU, KY, KE, GI, KI, KA, HI, OU, FU, KY, KE, GI, KA, HI];
+      const HAND_DISPLAY_ORDER = [HI, KA, KI, GI, KE, KY, FU];
+
+      const PIECE_CHAR = {
+        [FU]: '歩', [KY]: '香', [KE]: '桂', [GI]: '銀', [KI]: '金', [KA]: '角', [HI]: '飛', [OU]: '玉',
+        [TO]: 'と', [NY]: '杏', [NK]: '圭', [NG]: '全', [UM]: '馬', [RY]: '龍'
+      };
+      const FILES = ['9', '8', '7', '6', '5', '4', '3', '2', '1'];
+      const RANKS = ['一', '二', '三', '四', '五', '六', '七', '八', '九'];
+      const STAR_SQUARES = new Set([20, 23, 47, 50]);
+
+      const isMobileDevice = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '');
+      const miaoTtBits = isMobileDevice ? 20 : 22;
+      let miaoWorkerPool = [];
+      let miaoWorkersOk = false;
+      let miaoSearchId = 0;
+      let miaoWatchdog = null;
+      let miaoActiveResolve = null;
+
+      function initMiaoParallelPool() {
+        try {
+          if (typeof Worker === 'undefined' || typeof Blob === 'undefined' || typeof URL === 'undefined') {
+            throw new Error('No Worker');
+          }
+          const hw = navigator.hardwareConcurrency || 4;
+          const count = isMobileDevice ? Math.min(4, Math.max(2, hw)) : Math.min(12, Math.max(2, hw));
+          const blob = new Blob([miaoWorkerSrc], { type: 'application/javascript' });
+          const url = URL.createObjectURL(blob);
+          for (let i = 0; i < count; i++) {
+            const w = new Worker(url);
+            w.postMessage({ type: 'init', ttBits: miaoTtBits });
+            miaoWorkerPool.push(w);
+          }
+          miaoWorkersOk = miaoWorkerPool.length > 0;
+        } catch (err) {
+          miaoWorkersOk = false;
+          MiaoEng.configureTTSize(20);
+        }
+      }
+      initMiaoParallelPool();
+
+      function abortMiaoSearch() {
+        miaoSearchId++;
+        if (miaoWatchdog) {
+          clearTimeout(miaoWatchdog);
+          miaoWatchdog = null;
+        }
+        if (miaoWorkersOk) {
+          miaoWorkerPool.forEach(w => { try { w.postMessage({ type: 'stop' }); } catch (e) {} });
+        }
+        if (miaoActiveResolve) {
+          const r = miaoActiveResolve;
+          miaoActiveResolve = null;
+          r(null);
+        }
+      }
+
+      function runMiaoCooperativeSearch(posObj, timeLimitMs, coordHistory) {
+        abortMiaoSearch();
+        const myId = miaoSearchId;
+        const snapshot = {
+          board: Array.from(posObj.board),
+          senteHand: Array.from(posObj.senteHand),
+          goteHand: Array.from(posObj.goteHand),
+          turn: posObj.turn
+        };
+
+        return new Promise(resolve => {
+          let settled = false;
+          let bestMasterResult = null;
+          let finishedWorkers = 0;
+
+          const finish = (res) => {
+            if (settled) return;
+            settled = true;
+            if (miaoWatchdog) {
+              clearTimeout(miaoWatchdog);
+              miaoWatchdog = null;
+            }
+            miaoActiveResolve = null;
+            if (miaoWorkersOk) {
+              miaoWorkerPool.forEach(w => { try { w.postMessage({ type: 'stop' }); } catch (e) {} });
+            }
+            resolve(res || bestMasterResult);
+          };
+
+          miaoActiveResolve = finish;
+          miaoWatchdog = setTimeout(() => {
+            if (myId === miaoSearchId && !settled) finish(bestMasterResult);
+          }, timeLimitMs + 1000);
+
+          if (miaoWorkersOk && miaoWorkerPool.length > 0) {
+            const totalW = miaoWorkerPool.length;
+            miaoWorkerPool.forEach((w, idx) => {
+              w.onmessage = (e) => {
+                const msg = e.data;
+                if (!msg || msg.searchId !== myId || settled) return;
+                if (msg.type === 'done') {
+                  if (!bestMasterResult || msg.workerId === 0 || (msg.data && msg.data.depth > bestMasterResult.depth)) {
+                    bestMasterResult = msg.data;
+                  }
+                  finishedWorkers++;
+                  if ((msg.data && msg.data.depth >= 99) || finishedWorkers >= totalW) {
+                    finish(bestMasterResult);
+                  }
+                }
+              };
+              w.onerror = () => {
+                miaoWorkersOk = false;
+                if (!settled) {
+                  const fp = new MiaoEng.FastPosition();
+                  fp.loadFromState(snapshot);
+                  finish(MiaoEng.runSearchCore(fp, { timeLimitMs, workerId: 0, coordHistory: coordHistory || [] }));
+                }
+              };
+              try {
+                w.postMessage({
+                  type: 'search',
+                  searchId: myId,
+                  workerId: idx,
+                  state: snapshot,
+                  opts: { timeLimitMs, workerId: idx, coordHistory: coordHistory || [] }
+                });
+              } catch (e) {}
+            });
+          } else {
+            setTimeout(() => {
+              if (myId !== miaoSearchId || settled) return;
+              const fp = new MiaoEng.FastPosition();
+              fp.loadFromState(snapshot);
+              finish(MiaoEng.runSearchCore(fp, { timeLimitMs, workerId: 0, coordHistory: coordHistory || [] }));
+            }, 20);
+          }
+        });
+      }
+
+      // -------------------- 2. Web Audio API（24純正「カタッ！」駒音・秒読みビープ・スイッチ音） --------------------
+      let audioCtx = null;
+      let cachedKomaBuffer = null;
+
+      function ensureAudioContext() {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          if (!audioCtx) audioCtx = new AC();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          return audioCtx;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function build24KataBuffer(ctx) {
+        const sr = ctx.sampleRate || 44100;
+        const len = Math.floor(sr * 0.068);
+        const buf = ctx.createBuffer(1, len, sr);
+        const data = buf.getChannelData(0);
+
+        let seed = 0x517CC1B7;
+        function rand() {
+          seed ^= seed << 13;
+          seed ^= seed >>> 17;
+          seed ^= seed << 5;
+          return ((seed >>> 0) / 0xFFFFFFFF) * 2 - 1;
+        }
+
+        const hit2Start = Math.floor(sr * 0.013);
+        for (let i = 0; i < len; i++) {
+          const t = i / sr;
+          let s = 0;
+          if (t < 0.012) {
+            const env1 = Math.exp(-t * 520);
+            s += (rand() * 0.55 + Math.sin(2 * Math.PI * 3150 * t) * 0.25 + Math.sin(2 * Math.PI * 1950 * t) * 0.2) * env1 * 0.58;
+          }
+          if (i >= hit2Start) {
+            const t2 = (i - hit2Start) / sr;
+            const env2 = Math.exp(-t2 * 230);
+            const crisp = rand() * Math.exp(-t2 * 440) * 0.65;
+            const body = (Math.sin(2 * Math.PI * 1580 * t2) * 0.34 + Math.sin(2 * Math.PI * 2420 * t2) * 0.28 + Math.sin(2 * Math.PI * 890 * t2) * 0.16) * env2;
+            s += (crisp + body) * 0.92;
+          }
+          data[i] = Math.max(-1, Math.min(1, s));
+        }
+        return buf;
+      }
+
+      function play24KomaSound(isCapture = false) {
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
+        if (!cachedKomaBuffer) cachedKomaBuffer = build24KataBuffer(ctx);
+        const src = ctx.createBufferSource();
+        src.buffer = cachedKomaBuffer;
+        src.playbackRate.value = isCapture ? 1.06 : 0.99;
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'highpass';
+        filter.frequency.value = 520;
+
+        const gain = ctx.createGain();
+        gain.gain.value = isCapture ? 0.92 : 0.78;
+
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        src.start();
+      }
+
+      function play24ByoyomiBeep(isFinalOne = false) {
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(isFinalOne ? 2093 : 1865, now);
+
+        const lp = ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.value = 3400;
+
+        const dur = isFinalOne ? 0.14 : 0.085;
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.11, now + 0.005);
+        gain.gain.setValueAtTime(0.11, now + dur - 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+        osc.connect(lp);
+        lp.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + dur + 0.01);
+      }
+
+      function play24ChatChime() {
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(1046.5, now);
+        osc.frequency.setValueAtTime(1318.5, now + 0.045);
+        g.gain.setValueAtTime(0.12, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.15);
+      }
+
+      function play24ButtonClick(isEntryAction = false) {
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        if (isEntryAction) {
+          osc.frequency.setValueAtTime(680, now);
+          osc.frequency.exponentialRampToValueAtTime(980, now + 0.032);
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.07);
+        } else {
+          osc.frequency.setValueAtTime(1100, now);
+          osc.frequency.exponentialRampToValueAtTime(420, now + 0.022);
+          gain.gain.setValueAtTime(0.11, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.032);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.035);
+        }
+      }
+
+      document.addEventListener('pointerdown', e => {
+        const btn = e.target.closest('.c24-btn, .portal-dojo-btn, .login-submit-btn');
+        if (!btn || btn.disabled) return;
+        play24ButtonClick(btn.classList.contains('c24-btn-entry') || btn.classList.contains('login-submit-btn'));
+      });
+
+      // -------------------- 3. アプリケーション状態管理 --------------------
+      const state = {
+        userName: 'nagiyanrat',
+        rating: 1750,
+        rankName: '二段',
+        region: '岡山',
+        isGuest: false,
+        entered: false,
+        waitStatus: '対局待',
+        timeSetting: '15分',
+        handicap: '平手',
+        roomTab: 'T',
+        boardFlipped: false,
+        loginLangEn: false,
+        senteRemainMin: 15,
+        goteRemainMin: 15,
+        byoyomiSec: 60,
+        byoyomiLimit: 60,
+        byoyomiTimer: null,
+        selectedLobbyUser: 'miao3',
+        playerSide: SENTE,
+        miaoThinkMs: 53000,
+        miaoThinking: false,
+        gameActive: false,
+        miaoStatus: '対局待',
+        keyNavActive: true
+      };
+
+      // -------------------- 4. 汎用情報ダイアログ＆盤面中央モーダル --------------------
+      function openInfoDialog(title, htmlBody) {
+        document.getElementById('infoDialogTitle').textContent = title;
+        document.getElementById('infoDialogBody').innerHTML = htmlBody;
+        document.getElementById('infoDialogModal').classList.remove('hidden');
+      }
+      document.getElementById('btnCloseInfoDialog').addEventListener('click', () => {
+        document.getElementById('infoDialogModal').classList.add('hidden');
+      });
+
+      let boardModalYesCb = null;
+      let boardModalNoCb = null;
+
+      function openBoardCenterModal(title, htmlBody, yesLabel, noLabel, onYes, onNo) {
+        document.getElementById('boardModalTitle').textContent = title;
+        document.getElementById('boardModalBody').innerHTML = htmlBody;
+        const btnY = document.getElementById('boardModalYes');
+        const btnN = document.getElementById('boardModalNo');
+        btnY.textContent = yesLabel || 'はい';
+        btnN.textContent = noLabel || 'いいえ';
+        btnN.classList.toggle('hidden', !noLabel);
+        boardModalYesCb = onYes || null;
+        boardModalNoCb = onNo || null;
+        document.getElementById('boardCenterOverlay').classList.remove('hidden');
+      }
+
+      function closeBoardCenterModal() {
+        document.getElementById('boardCenterOverlay').classList.add('hidden');
+        boardModalYesCb = null;
+        boardModalNoCb = null;
+      }
+
+      document.getElementById('boardModalYes').addEventListener('click', () => {
+        const cb = boardModalYesCb;
+        closeBoardCenterModal();
+        if (cb) cb();
+      });
+      document.getElementById('boardModalNo').addEventListener('click', () => {
+        const cb = boardModalNoCb;
+        closeBoardCenterModal();
+        if (cb) cb();
+      });
+
+      // -------------------- 5. 3画面遷移コントローラ & 新規会員登録 --------------------
+      function switchMainScreen(name) {
+        document.getElementById('screenPortal').classList.toggle('hidden', name !== 'portal');
+        document.getElementById('screenLogin').classList.toggle('hidden', name !== 'login');
+        document.getElementById('tokyoDojoApp').classList.toggle('hidden', name !== 'dojo');
+      }
+
+      function showRightPane(pane) {
+        const isRoom = (pane === 'room');
+        document.getElementById('rightPaneLobby').classList.toggle('hidden', isRoom);
+        document.getElementById('rightPaneRoom').classList.toggle('hidden', !isRoom);
+        document.getElementById('mainTabLobby').classList.toggle('active', !isRoom);
+        document.getElementById('mainTabRoom').classList.toggle('active', isRoom);
+      }
+
+      function setLoginTab(tab) {
+        document.getElementById('tabLoginMember').classList.toggle('active', tab === 'member');
+        document.getElementById('tabLoginGuest').classList.toggle('active', tab === 'guest');
+        document.getElementById('tabLoginRegister').classList.toggle('active', tab === 'register');
+        document.getElementById('formMemberLogin').classList.toggle('hidden', tab !== 'member');
+        document.getElementById('formGuestLogin').classList.toggle('hidden', tab !== 'guest');
+        document.getElementById('formRegisterMember').classList.toggle('hidden', tab !== 'register');
+        document.getElementById('memberLoginError').classList.add('hidden');
+        document.getElementById('registerError').classList.add('hidden');
+      }
+
+      // 第1画面（ポータル）イベント
+      document.getElementById('btnEnterTokyoPortal').addEventListener('click', () => {
+        setLoginTab('member');
+        switchMainScreen('login');
+      });
+      document.getElementById('btnOpenRegisterPortal').addEventListener('click', () => {
+        setLoginTab('register');
+        switchMainScreen('login');
+      });
+      document.getElementById('btnOpenKifuSearch').addEventListener('click', () => {
+        openInfoDialog('東京棋譜検索', '<p>東京道場の対局棋譜は、対局室で対局を進行すると手数ナビバーからいつでも再生・確認できます。</p>');
+      });
+      document.getElementById('portalTopLink').addEventListener('click', () => {
+        openInfoDialog('将棋倶楽部２４TOP', '<p>HTML5道場（東京道場）ポータル画面を表示中です。「東京道場」または「新規会員登録」からお入りください。</p>');
+      });
+      document.getElementById('portalMailLink').addEventListener('click', () => {
+        openInfoDialog('お問い合わせ', '<p>連絡先：<strong>webmaster@shogidojo.com</strong></p>');
+      });
+      document.getElementById('portalVersionLink').addEventListener('click', () => {
+        openInfoDialog('バージョン履歴', '<ul class="list-disc pl-5 space-y-1"><li><strong>ver 9.1.7</strong>：新規会員登録・部屋別フィルタ（高段H／有段Y／級位K）対応</li><li><strong>ver 9.1.5</strong>：秒読み音声・駒音チューニング</li></ul>');
+      });
+
+      // 第2画面（ログイン待機画面）イベント
+      document.getElementById('btnBackToPortalFromLogin').addEventListener('click', () => {
+        switchMainScreen('portal');
+      });
+      document.getElementById('loginSizeSelect').addEventListener('change', e => {
+        const scale = parseFloat(e.target.value) || 1;
+        const wrap = document.getElementById('loginZoomContainer');
+        wrap.style.transform = scale === 1 ? '' : `scale(${scale})`;
+        wrap.style.transformOrigin = 'top left';
+      });
+      document.getElementById('btnToggleLoginLang').addEventListener('click', () => {
+        state.loginLangEn = !state.loginLangEn;
+        const en = state.loginLangEn;
+        document.getElementById('btnToggleLoginLang').textContent = en ? '日本語' : 'English';
+        document.getElementById('lblLoginCardTitle').innerHTML = en ? 'SHOGI CLUB 24<br>Tokyo Dojo' : '将棋倶楽部２ ４<br>東京道場';
+        document.getElementById('tabLoginMember').textContent = en ? 'Member' : '会員';
+        document.getElementById('tabLoginGuest').textContent = en ? 'Guest' : 'ゲスト';
+        document.getElementById('tabLoginRegister').textContent = en ? 'Register' : '新規登録';
+        document.getElementById('lblMemberHeading').textContent = en ? 'Member Login' : '会員ログイン';
+        document.getElementById('lblGuestHeading').textContent = en ? 'Guest Login' : 'ゲストログイン';
+        document.getElementById('lblRegHeading').textContent = en ? 'New Registration' : '新規会員登録';
+        document.getElementById('btnMemberSubmit').textContent = en ? 'Login' : 'ログイン';
+        document.getElementById('btnGuestSubmit').textContent = en ? 'Login' : 'ログイン';
+        document.getElementById('btnRegisterSubmit').textContent = en ? 'Register & Login' : '新規登録してログイン';
+      });
+
+      document.getElementById('tabLoginMember').addEventListener('click', () => setLoginTab('member'));
+      document.getElementById('tabLoginGuest').addEventListener('click', () => setLoginTab('guest'));
+      document.getElementById('tabLoginRegister').addEventListener('click', () => setLoginTab('register'));
+      document.getElementById('btnJumpToRegisterLink').addEventListener('click', () => setLoginTab('register'));
+
+      document.getElementById('btnTogglePwEye').addEventListener('click', () => {
+        const pw = document.getElementById('inputMemberPass');
+        pw.type = pw.type === 'password' ? 'text' : 'password';
+      });
+      document.getElementById('btnToggleRegPwEye').addEventListener('click', () => {
+        const pw = document.getElementById('inputRegPass');
+        pw.type = pw.type === 'password' ? 'text' : 'password';
+      });
+      document.getElementById('btnPwHelpLink').addEventListener('click', () => {
+        openInfoDialog('パスワード保存方法', '<p>「新規登録」タブから作成したアカウントは自動的にこのブラウザに保存されます。次回からは「会員」タブでユーザ名とパスワードを入力してログインできます。</p>');
+      });
+
+      function enterTokyoDojo(userName, rankName, region, isGuest, customRating = null) {
+        ensureAudioContext();
+        state.userName = userName || 'nagiyanrat';
+        state.rankName = rankName || '二段';
+        state.region = region || '岡山';
+        state.isGuest = isGuest;
+        state.rating = isGuest ? 0 : (customRating !== null ? customRating : (RANK_RATING_MAP[state.rankName] || 1750));
+        state.entered = false;
+        state.miaoStatus = '対局待';
+        state.roomTab = 'T';
+
+        document.querySelectorAll('[data-room-tab]').forEach(b => {
+          b.classList.toggle('active', b.dataset.roomTab === 'T');
+        });
+        document.getElementById('chkSameRoomOnly').checked = false;
+
+        document.getElementById('hdrUserBadge').textContent = isGuest
+          ? `${state.userName} (${state.rankName} / ゲスト)`
+          : `${state.userName} (${state.rankName} / R${state.rating})`;
+        document.getElementById('sideUserName').textContent = state.userName;
+        document.getElementById('sideUserRank').textContent = state.rankName;
+        document.getElementById('sideUserRating').textContent = isGuest ? '----' : String(state.rating);
+        document.getElementById('sideUserRegion').textContent = state.region;
+
+        const chatInp = document.getElementById('inputLobbyChat');
+        const chatBtn = document.getElementById('btnSendLobbyChat');
+        chatInp.disabled = isGuest;
+        chatBtn.disabled = isGuest;
+        chatInp.placeholder = isGuest ? 'ゲストはロビーチャットを利用できません' : 'ロビーチャットを入力...';
+
+        const myRoom = getRoomCodeByRank(state.rankName);
+        document.getElementById('systemLogBox').innerHTML = '';
+        appendSystemLog(`ようこそ ${state.userName} さん（所属室: ${myRoom} / ${state.rankName}）。`);
+        appendSystemLog('「高段(H)」には四段〜九段、「有段(Y)」には初段〜三段、「級位(K)」には級位者が表示されます。');
+
+        renderLobbyState();
+        showRightPane('lobby');
+        switchMainScreen('dojo');
+      }
+
+      document.getElementById('formMemberLogin').addEventListener('submit', e => {
+        e.preventDefault();
+        const errBox = document.getElementById('memberLoginError');
+        errBox.classList.add('hidden');
+
+        const u = document.getElementById('inputMemberUser').value.trim();
+        const pw = document.getElementById('inputMemberPass').value;
+
+        if (!u) {
+          errBox.textContent = 'ユーザ名を入力してください。';
+          errBox.classList.remove('hidden');
+          return;
+        }
+
+        const saved = loadSavedAccounts();
+        const rec = saved[u.toLowerCase()];
+        if (rec) {
+          if (pw !== rec.password) {
+            errBox.textContent = 'パスワードが一致しません。登録時のパスワードを入力してください。';
+            errBox.classList.remove('hidden');
+            return;
+          }
+          enterTokyoDojo(rec.userName, rec.rankName, rec.region, false, rec.rating);
+          return;
+        }
+
+        // デフォルトの nagiyanrat または既存会員風の即時入場
+        enterTokyoDojo(u, '二段', '岡山', false, 1750);
+      });
+
+      document.getElementById('formGuestLogin').addEventListener('submit', e => {
+        e.preventDefault();
+        const u = document.getElementById('inputGuestUser').value.trim() || 'guest';
+        const r = document.getElementById('selectGuestRank').value || '二段';
+        const reg = document.getElementById('inputGuestRegion').value.trim() || '東京';
+        enterTokyoDojo(u, r, reg, true);
+      });
+
+      document.getElementById('formRegisterMember').addEventListener('submit', e => {
+        e.preventDefault();
+        const errBox = document.getElementById('registerError');
+        errBox.classList.add('hidden');
+
+        const u = document.getElementById('inputRegUser').value.trim();
+        const pw = document.getElementById('inputRegPass').value;
+        const rankName = document.getElementById('selectRegRank').value || '二段';
+        const region = document.getElementById('inputRegRegion').value.trim() || '岡山';
+
+        if (!/^[A-Za-z0-9+._-]{1,8}$/.test(u)) {
+          errBox.textContent = 'ユーザ名は半角英数(a-Z 0-9 +._-)の1〜8文字で入力してください。';
+          errBox.classList.remove('hidden');
+          return;
+        }
+        if (u.toLowerCase() === 'miao3') {
+          errBox.textContent = 'そのユーザ名はすでに使用されています。別の名前を入力してください。';
+          errBox.classList.remove('hidden');
+          return;
+        }
+        if (pw.length < 4) {
+          errBox.textContent = 'パスワードは4文字以上で設定してください。';
+          errBox.classList.remove('hidden');
+          return;
+        }
+
+        const initialRating = RANK_RATING_MAP[rankName] || 1750;
+        const newAccount = {
+          userName: u,
+          password: pw,
+          rankName,
+          rating: initialRating,
+          region
+        };
+        saveAccountRecord(newAccount);
+
+        // 会員ログイン欄にも自動セット
+        document.getElementById('inputMemberUser').value = u;
+        document.getElementById('inputMemberPass').value = pw;
+
+        enterTokyoDojo(u, rankName, region, false, initialRating);
+        appendSystemLog(`[新規登録完了] 会員アカウント「${u}」(${rankName} / R${initialRating}) を作成しました。`);
+      });
+
+      document.getElementById('btnDojoLogout').addEventListener('click', () => {
+        abortMiaoSearch();
+        stopByoyomiClock();
+        state.miaoThinking = false;
+        state.gameActive = false;
+        state.entered = false;
+        switchMainScreen('login');
+      });
+
+      // -------------------- 6. ロビー表示（部屋別厳密フィルタ）・入場・設定 --------------------
+      function appendSystemLog(text) {
+        const box = document.getElementById('systemLogBox');
+        const row = document.createElement('div');
+        row.textContent = text;
+        box.appendChild(row);
+        box.scrollTop = box.scrollHeight;
+      }
+
+      function getVisibleLobbyUsers() {
+        const myRoom = getRoomCodeByRank(state.rankName);
+        const sameRoomOnly = document.getElementById('chkSameRoomOnly').checked;
+
+        const allUsers = [
+          {
+            id: 'miao3',
+            room: 'H', // miao3(九段)は必ず高段室(H)所属
+            status: state.miaoStatus,
+            rankName: '九段',
+            name: 'miao3',
+            region: '東京',
+            ratingText: '4350',
+            note: '',
+            isSelf: false
+          }
+        ];
+
+        if (state.entered) {
+          allUsers.push({
+            id: state.userName,
+            room: myRoom,
+            status: state.waitStatus,
+            rankName: state.rankName,
+            name: state.userName,
+            region: state.region,
+            ratingText: state.isGuest ? '----' : String(state.rating),
+            note: `(${state.timeSetting}/${state.handicap})`,
+            isSelf: true
+          });
+        }
+
+        return allUsers.filter(u => {
+          if (state.roomTab === 'T') {
+            return sameRoomOnly ? (u.room === myRoom) : true;
+          }
+          // 高段(H)・有段(Y)・級位(K)タブは該当する所属室のプレイヤーのみ厳密に表示
+          return u.room === state.roomTab;
+        });
+      }
+
+      function renderLobbyState() {
+        const myRoom = getRoomCodeByRank(state.rankName);
+        const btnEntry = document.getElementById('btnToggleEntry');
+        btnEntry.textContent = state.entered ? '退場' : '入場';
+        btnEntry.classList.toggle('is-entered', state.entered);
+        document.getElementById('sideWaitCondition').textContent = `設定：${state.timeSetting} / ${state.handicap} / 室:${myRoom}`;
+
+        const visibleUsers = getVisibleLobbyUsers();
+        const tbody = document.getElementById('lobbyUserTableBody');
+        tbody.innerHTML = '';
+
+        // 選択中ユーザが現在のタブにいなければ選択解除
+        if (!visibleUsers.some(u => u.id === state.selectedLobbyUser)) {
+          const firstOpponent = visibleUsers.find(u => !u.isSelf);
+          state.selectedLobbyUser = firstOpponent ? firstOpponent.id : null;
+        }
+
+        if (visibleUsers.length === 0) {
+          const roomLabelMap = { T: '東京道場（同室）', H: '高段室(H)', Y: '有段室(Y)', K: '級位室(K)' };
+          const trEmpty = document.createElement('tr');
+          trEmpty.innerHTML = `
+            <td colspan="7" class="text-center py-6 text-[#666666]">
+              現在、${roomLabelMap[state.roomTab] || 'この部屋'}に待機中のプレイヤーはいません。
+            </td>
+          `;
+          tbody.appendChild(trEmpty);
+        } else {
+          visibleUsers.forEach(u => {
+            const tr = document.createElement('tr');
+            const isSel = state.selectedLobbyUser === u.id;
+            const baseBg = u.isSelf ? 'bg-[#FFF9E6]' : 'bg-[#FFFFFF]';
+            tr.className = `cursor-pointer ${isSel ? 'c24-user-row-selected' : baseBg + ' hover:bg-[#EEF5FF]'}`;
+            tr.innerHTML = `
+              <td class="text-center font-mono-code font-bold">${u.room}</td>
+              <td class="text-center text-[#1A38A8] font-bold">${u.status}</td>
+              <td class="text-center font-bold">${u.rankName}</td>
+              <td class="font-bold text-[#111111]">${u.name}</td>
+              <td class="text-center">${u.region}</td>
+              <td class="text-right font-mono-code">${u.ratingText}</td>
+              <td class="text-center text-[#666666]">${u.note}</td>
+            `;
+            tr.addEventListener('click', () => {
+              state.selectedLobbyUser = u.id;
+              renderLobbyState();
+            });
+            if (!u.isSelf) {
+              tr.addEventListener('dblclick', () => startMiao24Match());
+            }
+            tbody.appendChild(tr);
+          });
+        }
+
+        const canChallenge = visibleUsers.some(u => u.id === state.selectedLobbyUser && !u.isSelf);
+        document.getElementById('btnChallengeMiao').disabled = !canChallenge;
+
+        const totalWaiting = state.entered ? 2 : 1;
+        document.getElementById('lblWaitingCount').textContent = String(totalWaiting);
+        document.getElementById('lblTotalUsersCount').textContent = '2';
+        document.getElementById('lblListInfoText').textContent = `表示人数: ${visibleUsers.length}`;
+      }
+
+      document.getElementById('mainTabLobby').addEventListener('click', () => showRightPane('lobby'));
+      document.getElementById('mainTabRoom').addEventListener('click', () => {
+        showRightPane('room');
+        renderBoard();
+      });
+
+      document.getElementById('chkSameRoomOnly').addEventListener('change', () => {
+        renderLobbyState();
+      });
+
+      document.querySelectorAll('[data-room-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-room-tab]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.roomTab = btn.dataset.roomTab;
+          renderLobbyState();
+        });
+      });
+
+      document.getElementById('btnToggleEntry').addEventListener('click', () => {
+        state.entered = !state.entered;
+        const myRoom = getRoomCodeByRank(state.rankName);
+        renderLobbyState();
+        appendSystemLog(state.entered
+          ? `[入場] ${state.userName} (${state.rankName} / ${myRoom}室) が対局待ちで入場しました。`
+          : `[退場] ${state.userName} が退場しました。`);
+
+        // 東京全体タブまたは高段タブで対局待入場のときのみ、miao3(H室)から挑戦が届く
+        if (state.entered && state.waitStatus === '対局待' && (state.roomTab === 'T' || state.roomTab === 'H')) {
+          setTimeout(() => {
+            if (!state.entered) return;
+            play24ChatChime();
+            openInfoDialog(
+              '挑戦受付',
+              `<div class="space-y-3">
+                <p class="font-bold text-[13px] text-[#111111]"><strong>miao3 (九段 / 4350)</strong> から対局の挑戦がありました。</p>
+                <p class="text-[12px] text-[#444444]">手合割：平手 ／ 持ち時間：15分 (秒読み60秒)</p>
+                <div class="flex justify-end gap-2 pt-2">
+                  <button type="button" id="btnAcceptMiaoChallenge" class="c24-btn c24-btn-entry px-4 py-1">受諾</button>
+                  <button type="button" id="btnDeclineMiaoChallenge" class="c24-btn px-3 py-1">断る</button>
+                </div>
+              </div>`
+            );
+            const btnAcc = document.getElementById('btnAcceptMiaoChallenge');
+            const btnDec = document.getElementById('btnDeclineMiaoChallenge');
+            if (btnAcc) {
+              btnAcc.onclick = () => {
+                document.getElementById('infoDialogModal').classList.add('hidden');
+                startMiao24Match();
+              };
+            }
+            if (btnDec) {
+              btnDec.onclick = () => {
+                document.getElementById('infoDialogModal').classList.add('hidden');
+              };
+            }
+          }, 420);
+        }
+      });
+
+      document.getElementById('btnChallengeMiao').addEventListener('click', () => {
+        if (state.selectedLobbyUser === 'miao3') {
+          startMiao24Match();
+        }
+      });
+
+      document.getElementById('btnOpenRoomConfig').addEventListener('click', () => {
+        openInfoDialog(
+          '対局待ち設定',
+          `<div class="space-y-2.5 text-[12px]">
+            <div>
+              <label class="block font-bold mb-1">状態</label>
+              <select id="cfgStatus" class="w-full border border-[#888888] bg-white px-2 py-1">
+                <option value="対局待" ${state.waitStatus === '対局待' ? 'selected' : ''}>対局待</option>
+                <option value="先約待" ${state.waitStatus === '先約待' ? 'selected' : ''}>先約待</option>
+                <option value="感想" ${state.waitStatus === '感想' ? 'selected' : ''}>感想</option>
+                <option value="離席" ${state.waitStatus === '離席' ? 'selected' : ''}>離席</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold mb-1">持ち時間</label>
+              <select id="cfgTime" class="w-full border border-[#888888] bg-white px-2 py-1">
+                <option value="15分" ${state.timeSetting === '15分' ? 'selected' : ''}>15分 (秒読み60秒)</option>
+                <option value="早指" ${state.timeSetting === '早指' ? 'selected' : ''}>早指 (秒読み30秒)</option>
+                <option value="長考" ${state.timeSetting === '長考' ? 'selected' : ''}>長考 (30分+60秒)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold mb-1">地域</label>
+              <input type="text" id="cfgRegion" value="${state.region}" class="w-full border border-[#888888] bg-white px-2 py-1" />
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" id="btnSaveRoomCfg" class="c24-btn c24-btn-entry px-4 py-1">保存</button>
+            </div>
+          </div>`
+        );
+        document.getElementById('btnSaveRoomCfg').onclick = () => {
+          state.waitStatus = document.getElementById('cfgStatus').value;
+          state.timeSetting = document.getElementById('cfgTime').value;
+          state.region = document.getElementById('cfgRegion').value.trim() || '岡山';
+          document.getElementById('sideUserRegion').textContent = state.region;
+          document.getElementById('infoDialogModal').classList.add('hidden');
+          renderLobbyState();
+          appendSystemLog(`[設定変更] ${state.waitStatus} / ${state.timeSetting} / ${state.region}`);
+        };
+      });
+
+      document.getElementById('formLobbyChat').addEventListener('submit', e => {
+        e.preventDefault();
+        if (state.isGuest) return;
+        const inp = document.getElementById('inputLobbyChat');
+        const txt = inp.value.trim();
+        if (!txt) return;
+        const box = document.getElementById('lobbyChatLog');
+        const row = document.createElement('div');
+        row.textContent = `${state.userName} > ${txt}`;
+        box.appendChild(row);
+        box.scrollTop = box.scrollHeight;
+        inp.value = '';
+        play24ChatChime();
+      });
+
+      // -------------------- 7. 盤面データ構造・SVG駒レンダリング（24純正質感） --------------------
+      function createInitialPos() {
+        const board = new Int8Array(81);
+        const back = [KY, KE, GI, KI, OU, KI, GI, KE, KY];
+        for (let c = 0; c < 9; c++) {
+          board[c] = -back[c];
+          board[72 + c] = back[c];
+          board[18 + c] = -FU;
+          board[54 + c] = FU;
+        }
+        board[1 * 9 + 1] = -HI;
+        board[1 * 9 + 7] = -KA;
+        board[7 * 9 + 1] = KA;
+        board[7 * 9 + 7] = HI;
+        return {
+          board,
+          senteHand: new Uint8Array(8),
+          goteHand: new Uint8Array(8),
+          turn: SENTE
+        };
+      }
+
+      function cloneSimplePos(p) {
+        return {
+          board: new Int8Array(p.board),
+          senteHand: new Uint8Array(p.senteHand),
+          goteHand: new Uint8Array(p.goteHand),
+          turn: p.turn
+        };
+      }
+
+      function applySimpleMove(p, m) {
+        const next = cloneSimplePos(p);
+        const side = next.turn;
+        if (m.drop) {
+          next.board[m.to] = side * m.piece;
+          if (side === SENTE) next.senteHand[m.piece]--;
+          else next.goteHand[m.piece]--;
+        } else {
+          const moved = next.board[m.from];
+          const ap = Math.abs(moved);
+          const cap = next.board[m.to];
+          next.board[m.from] = 0;
+          if (cap !== 0) {
+            const unp = UNPROMO_MAP[Math.abs(cap)];
+            if (side === SENTE) next.senteHand[unp]++;
+            else next.goteHand[unp]++;
+          }
+          next.board[m.to] = side * (m.promote ? PROMO_MAP[ap] : ap);
+        }
+        next.turn = -side;
+        return next;
+      }
+
+      function toFastPos(p) {
+        const fp = new MiaoEng.FastPosition();
+        fp.loadFromState({
+          board: p.board,
+          senteHand: p.senteHand,
+          goteHand: p.goteHand,
+          turn: p.turn
+        });
+        return fp;
+      }
+
+      function create24PieceSVG(absPiece, isTopSide, small = false) {
+        const isProm = absPiece >= TO;
+        const ch = PIECE_CHAR[absPiece] || '';
+        const textColor = isProm ? '#C81E1E' : '#000000';
+        const sizeClass = small ? 'w-[30px] h-[33px]' : 'w-[88%] h-[92%]';
+
+        if (!isTopSide) {
+          return `
+            <svg viewBox="0 0 100 108" class="${sizeClass} pointer-events-none block">
+              <polygon points="50,6 89,22 96,102 6,102 13,22" fill="#FCF69C" />
+              <polyline points="89,22 96,102 6,102" fill="none" stroke="#000000" stroke-width="4.2" stroke-linejoin="miter" />
+              <text x="50" y="79" text-anchor="middle" fill="${textColor}" font-size="60" font-weight="900" class="font-shogi">${ch}</text>
+            </svg>
+          `;
+        } else {
+          return `
+            <svg viewBox="0 0 100 108" class="${sizeClass} pointer-events-none block">
+              <polygon points="50,102 11,86 4,6 94,6 87,86" fill="#FCF69C" />
+              <polyline points="94,6 87,86 50,102 11,86" fill="none" stroke="#000000" stroke-width="4.2" stroke-linejoin="miter" />
+              <text x="50" y="79" text-anchor="middle" fill="${textColor}" font-size="60" font-weight="900" class="font-shogi" transform="rotate(180 50 54)">${ch}</text>
+            </svg>
+          `;
+        }
+      }
+
+      let posHistory = [createInitialPos()];
+      let moveHistory = [];
+      let currentPly = 0;
+      let selSq = null;
+      let selHand = null;
+
+      // -------------------- 8. 対局時計＆秒読みカウントダウン --------------------
+      function updateClockDisplay() {
+        const curPos = posHistory[currentPly];
+        const flp = state.boardFlipped;
+        const topSide = flp ? SENTE : GOTE;
+        const isTopTurn = (curPos.turn === topSide);
+
+        const topSecEl = document.getElementById('clockTopSec');
+        const botSecEl = document.getElementById('clockBotSec');
+        const topMinEl = document.getElementById('clockTopMin');
+        const botMinEl = document.getElementById('clockBotMin');
+
+        const activeSecText = `${state.byoyomiSec}秒`;
+        const idleSecText = `${state.byoyomiLimit}秒`;
+
+        if (isTopTurn) {
+          topSecEl.textContent = activeSecText;
+          topSecEl.classList.toggle('countdown-red', state.byoyomiSec <= 9);
+          botSecEl.textContent = idleSecText;
+          botSecEl.classList.remove('countdown-red');
+        } else {
+          botSecEl.textContent = activeSecText;
+          botSecEl.classList.toggle('countdown-red', state.byoyomiSec <= 9);
+          topSecEl.textContent = idleSecText;
+          topSecEl.classList.remove('countdown-red');
+        }
+
+        const topMin = topSide === SENTE ? state.senteRemainMin : state.goteRemainMin;
+        const botMin = topSide === SENTE ? state.goteRemainMin : state.senteRemainMin;
+        topMinEl.textContent = `${topMin}分`;
+        botMinEl.textContent = `${botMin}分`;
+      }
+
+      function stopByoyomiClock() {
+        if (state.byoyomiTimer) {
+          clearInterval(state.byoyomiTimer);
+          state.byoyomiTimer = null;
+        }
+      }
+
+      function startByoyomiClock(initialSec = 60) {
+        stopByoyomiClock();
+        state.byoyomiSec = initialSec;
+        updateClockDisplay();
+
+        state.byoyomiTimer = setInterval(() => {
+          if (state.byoyomiSec > 1) {
+            state.byoyomiSec--;
+            updateClockDisplay();
+            if (
+              state.byoyomiSec === 9 ||
+              state.byoyomiSec === 7 ||
+              (state.byoyomiSec <= 5 && state.byoyomiSec >= 1)
+            ) {
+              play24ByoyomiBeep(state.byoyomiSec === 1);
+            }
+          } else {
+            state.byoyomiSec = state.byoyomiLimit;
+            updateClockDisplay();
+          }
+        }, 1000);
+      }
+
+      function resetTurnByoyomi() {
+        startByoyomiClock(state.byoyomiLimit);
+      }
+
+      // -------------------- 9. 対局室チャット＆挨拶ダイアログ --------------------
+      function appendRoomChatLine(msg, isSystem = false) {
+        const box = document.getElementById('roomChatWindow');
+        const row = document.createElement('div');
+        if (isSystem) {
+          row.className = 'text-[#1A56C4] font-bold';
+          row.textContent = msg;
+        } else {
+          row.textContent = `${state.userName} > ${msg}`;
+        }
+        box.appendChild(row);
+        box.scrollTop = box.scrollHeight;
+      }
+
+      function appendMiaoChatLine(msg) {
+        const box = document.getElementById('roomChatWindow');
+        const row = document.createElement('div');
+        row.className = 'text-[#1B2B73] font-medium';
+        row.textContent = `miao3 > ${msg}`;
+        box.appendChild(row);
+        box.scrollTop = box.scrollHeight;
+      }
+
+      function showStartGameGreetingModal() {
+        openBoardCenterModal(
+          '挨拶しますか？',
+          '対局を開始してください。<br>「よろしくお願い致します」と挨拶しますか？',
+          'はい',
+          'いいえ',
+          () => {
+            play24ChatChime();
+            appendRoomChatLine('よろしくお願い致します');
+            setTimeout(() => {
+              play24ChatChime();
+              appendMiaoChatLine('よろしくお願い致します');
+            }, 350);
+            resetTurnByoyomi();
+            triggerMiaoTurnIfNeeded();
+          },
+          () => {
+            resetTurnByoyomi();
+            triggerMiaoTurnIfNeeded();
+          }
+        );
+      }
+
+      function showWinGreetingModal() {
+        openBoardCenterModal(
+          'まで、あなたの勝ちです',
+          '対局が終了しました。<br>「ありがとうございました」と挨拶しますか？',
+          'はい',
+          'いいえ',
+          () => {
+            play24ChatChime();
+            appendRoomChatLine('ありがとうございました');
+          },
+          null
+        );
+      }
+
+      function showResignConfirmModal() {
+        openBoardCenterModal(
+          '投了',
+          '投了しますか？<br><label class="inline-flex items-center gap-1.5 mt-2 cursor-pointer"><input type="checkbox" id="chkResignGreet" checked class="accent-[#3B50B2]" /><span>「ありがとうございました」と挨拶する</span></label>',
+          '投了する',
+          'キャンセル',
+          () => {
+            const chk = document.getElementById('chkResignGreet');
+            const doGreet = !chk || chk.checked;
+            abortMiaoSearch();
+            state.miaoThinking = false;
+            state.gameActive = false;
+            stopByoyomiClock();
+            appendRoomChatLine(`${state.userName} 「投了」`, true);
+            if (doGreet) {
+              play24ChatChime();
+              appendRoomChatLine('ありがとうございました');
+              setTimeout(() => {
+                play24ChatChime();
+                appendMiaoChatLine('ありがとうございました');
+              }, 400);
+            }
+            state.miaoStatus = '対局待';
+            renderLobbyState();
+          },
+          null
+        );
+      }
+
+      // -------------------- 10. miao3 (1手53秒全力思考) 対局開始・進行 --------------------
+      function startMiao24Match() {
+        ensureAudioContext();
+        abortMiaoSearch();
+        state.miaoThinking = false;
+
+        state.playerSide = SENTE;
+        state.boardFlipped = false;
+        state.miaoThinkMs = 53000;
+        state.byoyomiLimit = 60;
+        state.senteRemainMin = 15;
+        state.goteRemainMin = 15;
+
+        posHistory = [createInitialPos()];
+        moveHistory = [];
+        currentPly = 0;
+        selSq = null;
+        selHand = null;
+        state.gameActive = true;
+        state.miaoStatus = '対局中';
+        renderLobbyState();
+
+        play24ChatChime();
+        appendSystemLog(`[対局開始] miao3 (九段) との対局を開始します。`);
+        document.getElementById('roomChatWindow').innerHTML = '<div class="text-[#111111] font-bold">### チャットウィンドウ ###</div>';
+
+        showRightPane('room');
+        renderBoard();
+        showStartGameGreetingModal();
+      }
+
+      function buildCoordHistoryList() {
+        return moveHistory.slice(0, currentPly).map(m => {
+          const tr = (m.to / 9) | 0, tc = m.to % 9;
+          const toStr = (9 - tc) + String.fromCharCode(97 + tr);
+          if (m.drop) return ['', 'P', 'L', 'N', 'S', 'G', 'B', 'R'][m.piece] + '*' + toStr;
+          const fr = (m.from / 9) | 0, fc = m.from % 9;
+          return (9 - fc) + String.fromCharCode(97 + fr) + toStr + (m.promote ? '+' : '');
+        });
+      }
+
+      function commitBoardMove(m) {
+        const curPos = posHistory[currentPly];
+        const isCap = !m.drop && curPos.board[m.to] !== 0;
+
+        if (currentPly < posHistory.length - 1) {
+          posHistory = posHistory.slice(0, currentPly + 1);
+          moveHistory = moveHistory.slice(0, currentPly);
+        }
+        const next = applySimpleMove(curPos, m);
+        posHistory.push(next);
+        moveHistory.push(m);
+        currentPly++;
+        selSq = null;
+        selHand = null;
+
+        play24KomaSound(isCap);
+        resetTurnByoyomi();
+        renderBoard();
+
+        const fp = toFastPos(next);
+        const legals = MiaoEng.generateLegalMovesArray(fp);
+        if (legals.length === 0) {
+          state.gameActive = false;
+          state.miaoStatus = '対局待';
+          stopByoyomiClock();
+          renderLobbyState();
+          const winnerIsPlayer = (curPos.turn === state.playerSide);
+          if (winnerIsPlayer) {
+            play24ChatChime();
+            appendMiaoChatLine('参りました。ありがとうございました。');
+            showWinGreetingModal();
+          } else {
+            openBoardCenterModal(
+              'まで、miao3の勝ちです',
+              'miao3 の勝ちとなりました。<br>「ありがとうございました」と挨拶しますか？',
+              'はい',
+              'いいえ',
+              () => {
+                play24ChatChime();
+                appendRoomChatLine('ありがとうございました');
+                setTimeout(() => appendMiaoChatLine('ありがとうございました'), 350);
+              },
+              null
+            );
+          }
+          return;
+        }
+
+        triggerMiaoTurnIfNeeded();
+      }
+
+      async function triggerMiaoTurnIfNeeded() {
+        const curPos = posHistory[currentPly];
+        if (!state.gameActive || state.miaoThinking) return;
+        if (curPos.turn === state.playerSide) return;
+
+        const fp = toFastPos(curPos);
+        const legals = MiaoEng.generateLegalMovesArray(fp);
+        if (legals.length === 0) return;
+
+        state.miaoThinking = true;
+        const thinkMs = state.miaoThinkMs;
+
+        let res = null;
+        try {
+          res = await runMiaoCooperativeSearch(curPos, thinkMs, buildCoordHistoryList());
+        } catch (e) {}
+
+        state.miaoThinking = false;
+        if (!state.gameActive) return;
+
+        const chosen = (res && res.bestMove && legals.includes(res.bestMove)) ? res.bestMove : legals[0];
+        const from = MiaoEng.moveFrom(chosen);
+        const to = MiaoEng.moveTo(chosen);
+        const promo = MiaoEng.movePromo(chosen) === 1;
+
+        if (from >= 81) {
+          commitBoardMove({ drop: true, to, piece: from - 81 });
+        } else {
+          const ap = Math.abs(curPos.board[from]);
+          commitBoardMove({ from, to, promote: promo, drop: false, piece: ap });
+        }
+      }
+
+      // -------------------- 11. 盤面描画・合法手ハイライト・クリック操作 --------------------
+      function getLegalMoveObjs(pos) {
+        const fp = toFastPos(pos);
+        const raw = MiaoEng.generateLegalMovesArray(fp);
+        return raw.map(mv => {
+          const from = MiaoEng.moveFrom(mv);
+          const to = MiaoEng.moveTo(mv);
+          const promo = MiaoEng.movePromo(mv) === 1;
+          if (from >= 81) {
+            return { drop: true, from: -1, to, promote: false, piece: from - 81 };
+          }
+          return { drop: false, from, to, promote: promo, piece: Math.abs(pos.board[from]) };
+        });
+      }
+
+      function renderBoard() {
+        const pos = posHistory[currentPly];
+        const flp = state.boardFlipped;
+
+        document.getElementById('c24FileBar').innerHTML = (flp ? [...FILES].reverse() : FILES).map(f => `<span>${f}</span>`).join('');
+        document.getElementById('c24RankBar').innerHTML = (flp ? [...RANKS].reverse() : RANKS).map(r => `<span>${r}</span>`).join('');
+        document.getElementById('inputMovePly').value = currentPly;
+
+        const topSide = flp ? SENTE : GOTE;
+        const botSide = flp ? GOTE : SENTE;
+        const topIsPlayer = (topSide === state.playerSide);
+        const botIsPlayer = (botSide === state.playerSide);
+
+        const topLabel = topIsPlayer ? `${state.userName} (${state.rankName})` : 'miao3 (九段)';
+        const botLabel = botIsPlayer ? `${state.userName} (${state.rankName})` : 'miao3 (九段)';
+
+        document.getElementById('bdTopName').textContent = (topSide === SENTE ? '▲ ' : '△ ') + topLabel;
+        document.getElementById('bdBotName').textContent = (botSide === SENTE ? '▲ ' : '△ ') + botLabel;
+        document.getElementById('stripTopPlayer').textContent = topIsPlayer ? state.userName : 'miao3';
+        document.getElementById('stripBotPlayer').textContent = botIsPlayer ? state.userName : 'miao3';
+
+        const isHumanTurn = !state.miaoThinking && (!state.gameActive || pos.turn === state.playerSide) && currentPly === posHistory.length - 1;
+        const legalTargets = new Map();
+        if (isHumanTurn) {
+          const legals = getLegalMoveObjs(pos);
+          if (selSq !== null) {
+            legals.filter(m => !m.drop && m.from === selSq).forEach(m => {
+              if (!legalTargets.has(m.to)) legalTargets.set(m.to, []);
+              legalTargets.get(m.to).push(m);
+            });
+          } else if (selHand !== null && selHand.side === pos.turn) {
+            legals.filter(m => m.drop && m.piece === selHand.piece).forEach(m => {
+              legalTargets.set(m.to, [m]);
+            });
+          }
+        }
+
+        const lastTo = currentPly > 0 ? moveHistory[currentPly - 1].to : -1;
+        const grid = document.getElementById('c24BoardGrid');
+        grid.innerHTML = '';
+
+        for (let dispIdx = 0; dispIdx < 81; dispIdx++) {
+          const sq = flp ? (80 - dispIdx) : dispIdx;
+          const cell = document.createElement('div');
+          cell.className = 'c24-cell';
+          if (sq === lastTo) cell.classList.add('last-move');
+          if (sq === selSq) cell.classList.add('selected');
+
+          if (!flp && STAR_SQUARES.has(sq)) {
+            const star = document.createElement('div');
+            star.className = 'c24-star';
+            cell.appendChild(star);
+          }
+
+          const p = pos.board[sq];
+          if (p !== 0) {
+            const ap = Math.abs(p);
+            const pieceSide = p > 0 ? SENTE : GOTE;
+            const isTopOriented = (pieceSide === topSide);
+            cell.insertAdjacentHTML('beforeend', create24PieceSVG(ap, isTopOriented, false));
+          }
+
+          if (legalTargets.has(sq)) {
+            const mark = document.createElement('div');
+            mark.className = p !== 0 ? 'c24-legal-cap' : 'c24-legal-dot';
+            cell.appendChild(mark);
+          }
+
+          cell.addEventListener('click', () => onSquareClick(sq, legalTargets, isHumanTurn));
+          grid.appendChild(cell);
+        }
+
+        renderSideStripHand('stripTopHand', topSide, pos, isHumanTurn);
+        renderSideStripHand('stripBotHand', botSide, pos, isHumanTurn);
+        updateClockDisplay();
+      }
+
+      function renderSideStripHand(containerId, side, pos, isHumanTurn) {
+        const box = document.getElementById(containerId);
+        box.innerHTML = '';
+        const handArr = side === SENTE ? pos.senteHand : pos.goteHand;
+        const isTop = (containerId === 'stripTopHand');
+
+        HAND_DISPLAY_ORDER.forEach(pt => {
+          const cnt = handArr[pt];
+          if (cnt <= 0) return;
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const isSel = selHand && selHand.side === side && selHand.piece === pt;
+          btn.className = `relative p-0.5 cursor-pointer bg-transparent border-0 ${isSel ? 'ring-2 ring-[#FF0000] bg-white/40' : ''}`;
+          btn.innerHTML = create24PieceSVG(pt, isTop, true) + (cnt > 1
+            ? `<span class="absolute -bottom-0.5 -right-0.5 bg-[#111111] text-white text-[10px] font-bold px-1 rounded leading-tight">${cnt}</span>`
+            : '');
+          btn.addEventListener('click', () => {
+            if (!isHumanTurn || pos.turn !== side) return;
+            selSq = null;
+            selHand = (selHand && selHand.side === side && selHand.piece === pt) ? null : { side, piece: pt };
+            renderBoard();
+          });
+          box.appendChild(btn);
+        });
+      }
+
+      function onSquareClick(sq, legalTargets, isHumanTurn) {
+        if (!isHumanTurn) return;
+        const pos = posHistory[currentPly];
+
+        if (legalTargets.has(sq)) {
+          const candidates = legalTargets.get(sq);
+          if (candidates.length >= 2) {
+            const promoM = candidates.find(m => m.promote);
+            const unpromoM = candidates.find(m => !m.promote);
+            openBoardCenterModal(
+              '成りますか？',
+              '駒を成りますか？',
+              '成る',
+              '不成',
+              () => commitBoardMove(promoM),
+              () => commitBoardMove(unpromoM)
+            );
+            return;
+          }
+          commitBoardMove(candidates[0]);
+          return;
+        }
+
+        const p = pos.board[sq];
+        if (p !== 0 && (p > 0 ? SENTE : GOTE) === pos.turn) {
+          selHand = null;
+          selSq = (selSq === sq) ? null : sq;
+        } else {
+          selSq = null;
+          selHand = null;
+        }
+        renderBoard();
+      }
+
+      // -------------------- 12. 対局室ボタン・手数ナビゲーション --------------------
+      function goToPly(ply) {
+        currentPly = Math.max(0, Math.min(posHistory.length - 1, ply));
+        selSq = null;
+        selHand = null;
+        renderBoard();
+      }
+
+      document.getElementById('btnMoveGo').addEventListener('click', () => {
+        const val = parseInt(document.getElementById('inputMovePly').value, 10);
+        if (!isNaN(val)) goToPly(val);
+      });
+      document.getElementById('btnMoveFirst').addEventListener('click', () => goToPly(0));
+      document.getElementById('btnMovePrev').addEventListener('click', () => goToPly(currentPly - 1));
+      document.getElementById('btnMoveNext').addEventListener('click', () => goToPly(currentPly + 1));
+      document.getElementById('btnMoveLast').addEventListener('click', () => goToPly(posHistory.length - 1));
+      document.getElementById('btnReturnMainLine').addEventListener('click', () => goToPly(posHistory.length - 1));
+
+      document.getElementById('btnMoveKey').addEventListener('click', () => {
+        state.keyNavActive = !state.keyNavActive;
+        appendRoomChatLine(`キーボード矢印操作：${state.keyNavActive ? 'ON' : 'OFF'}`, true);
+      });
+
+      window.addEventListener('keydown', e => {
+        if (!state.keyNavActive) return;
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+        if (document.getElementById('rightPaneRoom').classList.contains('hidden')) return;
+        if (e.key === 'ArrowLeft') { e.preventDefault(); goToPly(currentPly - 1); }
+        else if (e.key === 'ArrowRight') { e.preventDefault(); goToPly(currentPly + 1); }
+      });
+
+      document.getElementById('btnRoomFlip').addEventListener('click', () => {
+        state.boardFlipped = !state.boardFlipped;
+        renderBoard();
+      });
+
+      document.getElementById('btnRoomResign').addEventListener('click', () => {
+        showResignConfirmModal();
+      });
+
+      document.getElementById('btnRoomQuote').addEventListener('click', () => {
+        const phrases = ['よろしくお願い致します', 'ありがとうございました', '参りました', '強いですね', 'またお願いします'];
+        openInfoDialog(
+          '定型挨拶・例文',
+          `<div class="flex flex-col gap-1.5">
+            ${phrases.map(p => `<button type="button" data-quote="${p}" class="c24-btn text-left py-1.5 px-2.5">${p}</button>`).join('')}
+          </div>`
+        );
+        document.querySelectorAll('[data-quote]').forEach(b => {
+          b.onclick = () => {
+            play24ChatChime();
+            appendRoomChatLine(b.dataset.quote);
+            document.getElementById('infoDialogModal').classList.add('hidden');
+          };
+        });
+      });
+
+      document.getElementById('btnRoomTestSound').addEventListener('click', () => {
+        play24KomaSound(false);
+      });
+
+      document.getElementById('btnRoomTestByoyomi').addEventListener('click', () => {
+        startByoyomiClock(11);
+      });
+
+      document.getElementById('btnRoomClose').addEventListener('click', () => {
+        abortMiaoSearch();
+        state.miaoThinking = false;
+        state.gameActive = false;
+        state.miaoStatus = '対局待';
+        stopByoyomiClock();
+        renderLobbyState();
+        showRightPane('lobby');
+      });
+
+      document.getElementById('formRoomChat').addEventListener('submit', e => {
+        e.preventDefault();
+        const inp = document.getElementById('inputRoomChat');
+        const txt = inp.value.trim();
+        if (!txt) return;
+        play24ChatChime();
+        appendRoomChatLine(txt);
+        inp.value = '';
+      });
+
+      // 初期起動：第1画面（HTML5道場ポータル）を表示
+      switchMainScreen('portal');
+    })();
+  </script>
+</body>
+</html>
